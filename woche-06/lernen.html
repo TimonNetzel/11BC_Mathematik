@@ -91,6 +91,8 @@ button{touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-se
 .task{background:#eaf3f7;border-left:5px solid var(--blue);border-radius:10px;padding:10px 12px;margin:10px 0}
 .merke{background:#fff8e1;border-left:5px solid var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0}
 .merke b:first-child{color:#7a5a00}
+.mkkopf{margin:14px 0 4px;font-size:16px;color:var(--ink)}
+.mkop{margin:12px 0 2px;font-size:14px;color:#7a5a00}
 .review{background:var(--okbg);color:var(--ok);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:700;font-size:15px}
 .story{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}
 .ava{flex:0 0 54px;height:54px;border-radius:50%;background:#ffe2d6;display:grid;place-items:center;font-size:30px}
@@ -661,6 +663,36 @@ const S0={name:'',points:0,done:{},awarded:{},solved:{},maxStep:{},stepIdx:{},hi
   stufe:null,help:{},ampel:{},notes:{},votes:{},shop:{},team:{},tp:{},kg:{},kette:{},plan:null,balken:null,
   ik:{},fa:{},ikb:{},gruppe:null,ver:{},gp:{}};   // ik: Ich-kann-Ampel je Level (nur lokal) · fa: Fehleranalyse je Schritt · ver: Fehlversuche bis zur Lösung · gp: Ergebnis der Gegenprobe je Level · ikb: Handzeichen-Auswertung (Lehrkraft) · gruppe: 2 oder 3
 let state;
+/* Freigabe für die ganze Klasse: CONFIG.freigabe={url:'../freigabe.json',etappe:N} (build_sim.py --freigabe ... --etappe N).
+   Steht in der Datei {"frei_bis": M} mit M >= N, gilt der freie Modus (FREI): alle Stationen und Schritte offen, Freigabe- und
+   Partnercodes überspringbar, „Lösung zeigen“ sofort. Das Ergebnis wird auf dem Gerät gemerkt, damit es auch offline gilt.
+   Ohne Netz, ohne Datei oder bei file:// bleibt der letzte bekannte Stand. Sagt die Datei „nicht frei“, ist der Modus wieder aus. */
+let FREI=false;
+const FREI_KEY=()=>'la-frei|'+CONFIG.key;
+function freiMerken(on){try{if(on)localStorage.setItem(FREI_KEY(),'1');else localStorage.removeItem(FREI_KEY())}catch(e){}}
+function freiGemerkt(){try{return localStorage.getItem(FREI_KEY())==='1'}catch(e){return false}}
+function freigabeLaden(){const F=CONFIG.freigabe;if(!F||!F.url||!(F.etappe>0))return;FREI=freiGemerkt();
+  if(!/^https?:$/.test(location.protocol)||typeof fetch!=='function')return;
+  fetch(F.url,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;const on=Number(d.frei_bis)>=F.etappe;
+    if(on===FREI)return;FREI=on;freiMerken(on);
+    if(!$('#home').classList.contains('hidden'))renderHome();else if(cur)renderStep();
+    if(on)toast('🔓 Deine Lehrkraft hat dieses Lernabenteuer freigeschaltet. Alle Stationen sind offen.')}).catch(()=>{})}
+/* Fortschritt sichern: Datei mit dem Zustand (ohne Lehrkraft-Modus) und einer Prüfsumme gegen Veränderungen von Hand */
+const sichPruef=t=>code4('sicherung|'+t+'|'+CONFIG.key);
+function sicherungSpeichern(){const z=JSON.parse(JSON.stringify(state));z.teacher=false;const t=JSON.stringify(z);
+  const d={app:'lernabenteuer',key:CONFIG.key,titel:CONFIG.title,datum:new Date().toISOString().slice(0,10),stand:t,pruef:sichPruef(t)};
+  const name=('sicherung_'+CONFIG.key+'_'+(state.name||'ohne-name')).replace(/[^\w.-]+/g,'_')+'.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  toast('💾 Sicherung gespeichert: '+esc(name))}
+// Ergebnis: null = ok, sonst Fehlertext
+function sicherungPruefen(txt){let d;try{d=JSON.parse(txt)}catch(e){return 'Das ist keine Sicherungsdatei.'}
+  if(!d||d.app!=='lernabenteuer'||typeof d.stand!=='string')return 'Das ist keine Sicherungsdatei.';
+  if(d.key!==CONFIG.key)return `Diese Sicherung gehört zu einem anderen Lernabenteuer${d.titel?' („'+esc(d.titel)+'“)':''}.`;
+  if(d.pruef!==sichPruef(d.stand))return 'Die Datei wurde verändert und kann nicht eingelesen werden.';
+  return null}
+function sicherungEinlesen(txt){const f=sicherungPruefen(txt);if(f)return f;const t=state.teacher;
+  state=Object.assign(JSON.parse(JSON.stringify(S0)),JSON.parse(JSON.parse(txt).stand));state.teacher=t;save();return null}
 function load(){try{const s=JSON.parse(localStorage.getItem(CONFIG.key));if(s)return Object.assign(JSON.parse(JSON.stringify(S0)),s)}catch(e){}return JSON.parse(JSON.stringify(S0))}
 function save(){try{localStorage.setItem(CONFIG.key,JSON.stringify(state))}catch(e){}}
 /* Lehrkraft-Code: pruefen (Fingerabdruck, ohne Fingerabdruck nur in Testbauten der Klartext aus CONFIG.code) und gemeinsamen Zugang nutzen */
@@ -830,10 +862,36 @@ function glossarHTML(){
   return `<dl class="gloss">${ks.map(k=>{const g=GL[k],gr=gram(g);return `<div class="ge"><dt>${g[0]}${gr?`<span class="gram">${gr}</span>`:''}</dt><dd>${g[1]}${g[2]?`<div class="gx">Beispiel: ${g[2]}</div>`:''}</dd></div>`}).join('')}</dl>`+
     (Object.keys(GL).length>ks.length?`<p class="tip">Weitere Begriffe erscheinen, sobald du sie in den Etappen kennenlernst.</p>`:'');
 }
+// Merkkästen der Etappe für den Ordner: jeder fachliche .merke-Kasten aus info-Schritten und Aufgabentexten,
+// genau wie im Abenteuer, aber nur aus Schritten, die der Schüler schon gesehen hat (Lehrkraft und Freigabe: alle).
+// Kästen zum Spiel (Sterne, Gegner-Regeln, Rollen, Freigabecodes) bleiben draußen.
+// Erzwingen: class="merke ordner", ausschließen: class="merke spiel".
+const MERKE_SPIEL=/⭐|So funktioniert|Freigabecode|Lebensbalken|Teambonus|Rückblick|\bRolle [A-C]\b|Shop|Präsentation|\bRang\b|Ränge/;
+function merkeSammeln(){
+  const out=[],gesehen=new Set();
+  homeOrder().forEach(li=>{const L=LEVELS[li];
+    if(!L||L.quiz||L.warm||L.regeln||L.praes||L.plenum||L.klasse||L.sicherheit)return;
+    const alle=state.teacher||FREI||state.done[li];
+    if(!alle&&state.stepIdx[li]==null)return;
+    const bis=alle?L.steps.length-1:Math.max(state.stepIdx[li]||0,state.maxStep[li]||0);
+    const boxes=[];
+    L.steps.forEach((S0,si)=>{if(si>bis)return;const S=variant(S0);let h='';
+      try{h=(S.type==='info'?val(S.html)||'':'')+(S.text?val(S.text):'')}catch(e){return}
+      if(!h||h.indexOf('merke')<0)return;
+      const d=document.createElement('div');d.innerHTML=h;
+      $$('.merke',d).forEach(m=>{if(m.parentElement&&m.parentElement.closest('.merke'))return;
+        const t=plain(m.innerHTML).replace(/\s+/g,' ').trim();
+        if(!t||gesehen.has(t))return;
+        if(!m.classList.contains('ordner')&&(m.classList.contains('spiel')||MERKE_SPIEL.test(t)))return;
+        gesehen.add(t);const c=m.cloneNode(true);
+        $$('input,button,select,textarea',c).forEach(x=>x.parentNode.removeChild(x));boxes.push(c.outerHTML)})});
+    if(boxes.length)out.push(`<h4 class="mkop">${L.title}</h4>`+boxes.join(''))});
+  return out.length?`<div class="mkord">${out.join('')}</div>`:'';
+}
 function openData(tab){
-  const n=Object.keys(GL).filter(k=>state.teacher||state.seen[k]!=null).length;
+  const n=Object.keys(GL).filter(k=>state.teacher||state.seen[k]!=null).length,MK=merkeSammeln();
   sheet(`<h3>📂 Daten & Begriffe</h3><div class="tabs" role="tablist"><button role="tab" data-tab="d" class="${tab!=='g'?'on':''}">📊 Daten & Formeln</button><button role="tab" data-tab="g" class="${tab==='g'?'on':''}">📘 Glossar (${n})</button></div>
-   <div id="dTab" class="${tab==='g'?'hidden':''}">${DATA()}</div><div id="gTab" class="${tab==='g'?'':'hidden'}">${glossarHTML()}</div>
+   <div id="dTab" class="${tab==='g'?'hidden':''}">${MK?`<h4 class="mkkopf">📌 Merkkästen</h4>${MK}<h4 class="mkkopf">📊 Daten</h4>`:''}${DATA()}</div><div id="gTab" class="${tab==='g'?'':'hidden'}">${glossarHTML()}</div>
    <button class="btn sec" style="width:100%;margin-top:12px" data-close>Schließen</button>`,s=>{
     $$('[data-tab]',s).forEach(b=>b.onclick=()=>{const g=b.dataset.tab==='g';$('#dTab',s).classList.toggle('hidden',g);$('#gTab',s).classList.toggle('hidden',!g);$$('[data-tab]',s).forEach(x=>x.classList.toggle('on',x===b))})});
 }
@@ -1076,7 +1134,7 @@ const ni=i=>ORIG.length&&ORIG[i]!=null?ORIG[i]:i;   // ursprünglicher Index →
 let cur=null,ctx=null,timers=[];
 function clearTimers(){timers.forEach(t=>clearInterval(t));timers=[]}
 // isOpen: aktuelle Indizes (Engine). levelOpen: ursprüngliche Indizes aus content.js (z. B. levelOpen(4) in DATA()).
-function isOpen(i){if(state.teacher||i===0)return true;
+function isOpen(i){if(state.teacher||FREI||i===0)return true;
   if(FREE()){const L=LEVELS[i];
     if(L.mod){if(!state.done[einIdx()]||modMissing(L.mod).length)return false;const ml=modLevels(L.mod),k=ml.indexOf(i);return k===0||!!state.done[ml[k-1]]}
     let j=i-1;while(j>=0&&LEVELS[j].warm)j--;if(j<0)return true;
@@ -1084,7 +1142,7 @@ function isOpen(i){if(state.teacher||i===0)return true;
     return !!state.done[j]}
   let j=i-1;while(j>=0&&LEVELS[j].warm)j--;return j<0||!!state.done[j]}
 function levelOpen(i){return isOpen(ni(i))}
-function reach(li){const L=LEVELS[li];return (state.done[li]||state.teacher)?L.steps.length-1:Math.min(state.maxStep[li]||0,L.steps.length-1)}
+function reach(li){const L=LEVELS[li];return (state.done[li]||state.teacher||FREI)?L.steps.length-1:Math.min(state.maxStep[li]||0,L.steps.length-1)}
 function updPts(){$('#tPts').textContent='⭐ '+state.points}
 function show(id){['home','level','certView'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));$('#foot').classList.toggle('hidden',id!=='level');$('#bHome').classList.toggle('hidden',id==='home')}
 function nextOpen(){if(FREE()){const n=homeOrder().find(i=>!state.done[i]&&isOpen(i));return n==null?(LEVELS.some((l,i)=>!state.done[i])?homeOrder().find(i=>!state.done[i]):-1):n}return LEVELS.findIndex((l,i)=>!state.done[i])}
@@ -1208,7 +1266,7 @@ function openLevel(i,si){cur={li:i,si:si!=null?si:(state.done[i]?0:Math.min(stat
 function goStep(si){if(si<0||si>=LEVELS[cur.li].steps.length)return;cur.si=si;renderStep()}
 // Gegner (nicht das Finale): Nach der Einführung wählen die Schüler selbst, welche Aufgabe sie zuerst angreifen.
 const bossFree=li=>{const L=LEVELS[li];return !!(L&&L.boss&&!L.final)};
-const bossOpen=li=>(state.maxStep[li]||0)>=1||!!state.done[li]||state.teacher;
+const bossOpen=li=>(state.maxStep[li]||0)>=1||!!state.done[li]||state.teacher||FREI;
 const bossTodo=li=>LEVELS[li].steps.map((S,i)=>S.type!=='info'&&!S.knobel&&!S.bonus&&!state.solved[li+'-'+i]?i:-1).filter(i=>i>=0);
 function renderDots(){
   const L=LEVELS[cur.li],r=bossFree(cur.li)&&bossOpen(cur.li)?L.steps.length-1:reach(cur.li);
@@ -1264,7 +1322,8 @@ function renderStep(){
   {const pl=planLeiste(cur.li);if(pl){box.insertAdjacentHTML('beforeend',pl);bindLeiste(box)}}
   if(L.boss)box.appendChild(bossBar(L,cur.li,!(cur.si===0&&S.type==='info')));
   if(L.klasse&&S.kr!=null)box.appendChild(kgBanner(L));
-  const next=$('#bNext');next.disabled=!was;next.textContent=cur.si===L.steps.length-1?(L.boss?G('Gegner besiegen ⚔️','Prüfauftrag abschließen'):'Abschließen 🏁'):'Weiter ▶';
+  const next=$('#bNext');next.disabled=!was&&!FREI;   // freier Modus: weiter auch ohne Lösen und ohne Freigabecode
+  next.textContent=cur.si===L.steps.length-1?(L.boss?G('Gegner besiegen ⚔️','Prüfauftrag abschließen'):'Abschließen 🏁'):'Weiter ▶';
   const back=$('#bBack');back.disabled=cur.si===0;back.classList.toggle('hidden',!!L.quiz&&cur.si>0);
   $('#bHint').classList.toggle('hidden',!ctx.plan.length);$('#bHint').textContent=hintLabel();
   const card=document.createElement('div');card.className='card';box.appendChild(card);
@@ -1298,7 +1357,7 @@ function renderStep(){
 }
 function updReveal(){
   if(!ctx.reveal||ctx.solved||$('#revBtn'))return;
-  const n=ctx.plan.length,need=stufe()==='p'?3:2;if(!(ctx.attempts>=need||(n&&ctx.hint>=n)))return;
+  const n=ctx.plan.length,need=stufe()==='p'?3:2;if(!(FREI||ctx.attempts>=need||(n&&ctx.hint>=n)))return;
   const b=document.createElement('button');b.id='revBtn';b.className='btn sec small revealbtn';b.textContent=ctx.S.twin?'👁 Lösung zeigen (danach kommt eine Zwillingsaufgabe)':'👁 Lösung zeigen (dann 0 Punkte für diese Aufgabe)';
   b.onclick=()=>{ctx.revealed=true;ctx.reveal();b.remove();const d=document.createElement('div');d.className='hintbox';d.innerHTML=ctx.S.twin?'👁 <b>So sieht die Lösung aus.</b> Lies sie genau. Darunter wartet eine Zwillingsaufgabe: gleicher Weg, andere Werte. Die löst du jetzt selbst.':'👁 <b>So sieht die Lösung aus.</b> Lies sie genau – mit ◀ kannst du die Aufgabe später nochmal selbst lösen.';$('#hintArea').appendChild(d);if(ctx.S.twin)fehlerGate(showTwin);else offerFehler(true)};
   $('#hintArea').appendChild(b);
@@ -1398,9 +1457,12 @@ function blattAbschnitt(L,phase){const A=blattSec(L),ik=A.filter(ikOn);if(!A.len
   return A[A.length-1]===L?pre+`Merkkasten ergänzen${ik.length?', Ich-kann-Ampel „nachher“ ankreuzen':''}</div>`:''}
 function finishLevel(){
   const i=cur.li,L=LEVELS[i],first=!state.done[i],r0=rankIdx(),pv=planHaken();
-  state.done[i]=true;let lines=[];
+  // Freier Modus: Wer Aufgaben übersprungen hat, bekommt weder Haken noch Sterne für die Etappe. Beides kommt, sobald alle Aufgaben gelöst sind.
+  const offenFrei=FREI&&L.steps.some((S,si)=>!S.bonus&&!S.knobel&&!['info','freigabe','rolle','ampel'].includes(S.type)&&!state.solved[i+'-'+si]);
+  if(!offenFrei)state.done[i]=true;let lines=[];
   const PB=planB(),pNeu=planSteht()?planHaken().map((v,k)=>v&&!pv[k]?k:-1).filter(k=>k>=0):[];
-  if(first&&!L.regeln&&!L.praes){let b=L.warm||L.plenum?10:20;lines.push(`Etappe geschafft: <b>+${b} ⭐</b>`);
+  if(first&&offenFrei)lines.push('Freier Modus: Haken und Sterne für diese Etappe gibt es, wenn alle Aufgaben gelöst sind.');
+  if(first&&!offenFrei&&!L.regeln&&!L.praes){let b=L.warm||L.plenum?10:20;lines.push(`Etappe geschafft: <b>+${b} ⭐</b>`);
     if(L.boss){b+=30;lines.push(G('Gegner überzeugt','Prüfauftrag erledigt')+': <b>+30 ⭐</b>');}
     if(L.partner){const T=state.team[L._o]||{},tb=teamBonus(i);if(T.solo)lines.push('Allein gelöst (Solo-Freigabe): kein Teambonus');else{b+=tb;lines.push(`Teambonus${tb<15?' (nach Fehlversuchen)':''}: <b>+${tb} ⭐</b>`)}}
     state.points+=b;updPts()}
@@ -1410,8 +1472,8 @@ function finishLevel(){
     if(c!=null){nxI=c;last=false}else if(LEVELS.every((l,j)=>state.done[j]))last=true;else{last=false;toHome=true}}
   const nx=LEVELS[nxI];
   sheet(`<div class="win"><div class="big">${L.boss?L.boss.ava:L.badge.split(' ')[0]}</div>
-   <h3 style="margin:10px 0 4px">${L.boss?L.boss.win:L.title+' – geschafft!'}</h3>
-   <p>Neues Abzeichen: <b>${L.badge}</b>${lines.length?'<br>'+lines.join('<br>'):''}</p>
+   <h3 style="margin:10px 0 4px">${offenFrei?L.title+': durchgesehen':L.boss?L.boss.win:L.title+' – geschafft!'}</h3>
+   <p>${offenFrei?lines.join('<br>'):`Neues Abzeichen: <b>${L.badge}</b>${lines.length?'<br>'+lines.join('<br>'):''}`}</p>
    ${(()=>{const nw=Object.keys(state.seen).filter(k=>state.seen[k]===i&&GL[k]);return nw.length?`<div class="newterms"><b>🆕 Neu gelernt:</b> ${nw.map(k=>GL[k][0]).join(' · ')}<br><small>Alle Begriffe findest du im 📂 unter „Glossar“.</small></div>`:''})()}
    ${pNeu.map(k=>{const x=PB.S.schritte[k];return `<div class="newterms plan"><b>${G('🧭 ','')}Plan-Schritt ${k+1} geschafft:</b> ${kCap(x.t)}${x.fach?`<br>Im Level heißt das: <b>${x.fach}</b>`:''}</div>`}).join('')}
    ${ikOn(L)?'':blattAbschnitt(L,'nach')}
@@ -1506,6 +1568,11 @@ function openSettings(){
   <div class="toggle"><span>${G('👥 ','')}Wir arbeiten</span><span class="rsel"><button class="chip ${gruppe()===2?'sel':''}" data-sg="2">zu zweit</button><button class="chip ${gruppe()===3?'sel':''}" data-sg="3">zu dritt</button></span></div>
   <div class="toggle"><span>⏱ Countdown im Abschlussquiz</span><button id="sTim" class="${timerOn()?'':'off'}">${timerOn()?'AN':'AUS'}</button></div>
   <div class="toggle"><span>Ruhige Ansicht<br><small class="tip">weniger Leisten über der Aufgabe, keine Animationen. Gilt für alle Lernabenteuer auf diesem Gerät.</small></span><button id="sRuh" class="${ruhig()?'':'off'}">${ruhig()?'AN':'AUS'}</button></div>
+  <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)"><b>💾 Fortschritt sichern</b>
+  <p class="tip" style="margin:4px 0 8px">Speichert deinen Fortschritt als Datei auf dem Gerät. Geht er verloren (neues Gerät, Browser gelöscht), liest du die Datei hier wieder ein.</p>
+  <button class="btn sec" style="width:100%" id="sBak">💾 Sicherung speichern</button>
+  <button class="btn sec" style="width:100%;margin-top:8px" id="sRes">📂 Sicherung einlesen</button><input type="file" id="sResF" accept=".json,application/json" hidden><div id="sResM" class="tip"></div>
+  ${FREI?'<p class="tip" style="margin:10px 0 0">🔓 Freigeschaltet: Alle Stationen und Schritte sind offen.</p>':''}
   <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)"><b>Für Lehrkräfte</b>
   <p class="tip" style="margin:4px 0 8px">Code eingeben: schaltet alle Etappen frei und zeigt die Lösungsübersicht. Er gilt danach für alle Lernabenteuer auf diesem Gerät.</p>
   <div style="display:flex;gap:8px"><input class="name" id="sPin" placeholder="Code" autocomplete="off"><button class="btn blue" id="sUnl">OK</button></div><div id="sMsg" class="tip"></div>
@@ -1521,6 +1588,13 @@ function openSettings(){
    <button class="btn sec small" style="width:100%;margin-top:6px" id="sCC">Prüfcode berechnen</button><div id="sCR" class="tip"></div></div>`:''}
   <hr style="margin:18px 0;border:0;border-top:1px solid var(--line)">
   <button class="btn sec" style="width:100%" id="sReset">🗑️ Fortschritt löschen</button><button class="btn sec" style="width:100%;margin-top:8px" data-close>Schließen</button>`,(s,close)=>{
+   $('#sBak',s).onclick=sicherungSpeichern;
+   $('#sRes',s).onclick=()=>$('#sResF',s).click();
+   $('#sResF',s).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();
+     r.onload=()=>{const txt=String(r.result),m=$('#sResM',s),fe=sicherungPruefen(txt);if(fe){m.innerHTML='❌ '+fe;return}
+       const d=JSON.parse(txt),z=JSON.parse(d.stand);m.innerHTML=`Sicherung vom ${esc(d.datum||'?')}${z.name?' von '+esc(z.name):''}, ${Object.keys(z.done||{}).length} Etappen, ${Number(z.points)||0} Punkte. Der jetzige Stand wird ersetzt. <button class="btn blue small" id="sResOk">Einlesen</button>`;
+       $('#sResOk',s).onclick=()=>{sicherungEinlesen(txt);close();renderHome();toast('📂 Sicherung eingelesen.')}};
+     r.readAsText(f);e.target.value=''};
    $('#sSave',s).onclick=()=>{state.name=$('#sName',s).value.trim();save();close();renderHome()};
    $$('[data-sg]',s).forEach(b=>b.onclick=()=>{state.gruppe=+b.dataset.sg;save();$$('[data-sg]',s).forEach(x=>x.classList.toggle('sel',x===b))});
    $('#sStu',s).onclick=()=>{close();pickStufe(()=>{renderHome();openSettings()})};
@@ -2285,9 +2359,9 @@ function buildQuizLevel(){
    .concat([{type:'quizEnd'}]);
 }
 function start(){
-  if(typeof QUIZ==='undefined')window.QUIZ=[];state=load();if(CONFIG.codeHash)state.teacher=lkAngemeldet();SACH=CONFIG.stil==='sachlich';document.title=CONFIG.title;prepLevels();if(!PRAK())buildQuizLevel();calcInit();setBodyCls();sachInit();
+  if(typeof QUIZ==='undefined')window.QUIZ=[];state=load();if(CONFIG.codeHash)state.teacher=lkAngemeldet();freigabeLaden();SACH=CONFIG.stil==='sachlich';document.title=CONFIG.title;prepLevels();if(!PRAK())buildQuizLevel();calcInit();setBodyCls();sachInit();
   $('#bNext').onclick=()=>{const L=LEVELS[cur.li];if(cur.si<L.steps.length-1){cur.si++;renderStep();return}
-    if(bossFree(cur.li)&&!state.teacher){const td=bossTodo(cur.li);if(td.length){toast(`Noch offen: ${td.map(i=>plain(L.steps[i].title||'Aufgabe')).join(', ')}`);goStep(td[0]);return}}
+    if(bossFree(cur.li)&&!state.teacher&&!FREI){const td=bossTodo(cur.li);if(td.length){toast(`Noch offen: ${td.map(i=>plain(L.steps[i].title||'Aufgabe')).join(', ')}`);goStep(td[0]);return}}
     finishLevel()};
   $('#bBack').onclick=()=>{if(cur&&cur.si>0)goStep(cur.si-1)};
   $('#bHint').onclick=showHint;
@@ -2297,40 +2371,42 @@ function start(){
 /* =================== ENDE ENGINE =================== */
 
 window.FEHLERARTEN=[{"id": "lesen", "t": "Aufgabe falsch gelesen", "e": "👀", "tip": "Lies die Aufgabe noch einmal langsam: Was ist gegeben, was ist gesucht, in welcher Einheit?"}, {"id": "verfahren", "t": "Formel oder Verfahren falsch", "e": "📐", "tip": "Vergleiche deine Formel mit „Daten & Formeln“ im 📂 und mit dem Wortspeicher. Welche Größe gehört wohin?"}, {"id": "rechnen", "t": "Rechenfehler", "e": "🧮", "tip": "Rechne Schritt für Schritt mit dem Rechner nach. Achte auf Vorzeichen, Klammern und das Komma."}, {"id": "deuten", "t": "Begriff unklar", "e": "📘", "tip": "Tippe den Begriff an oder öffne das Glossar im 📂. Erkläre ihn dann deinem Partner in einem Satz."}];
-/* ==== INHALT START: Ganzrationale Funktionen am Term erkennen (11BC, Woche 6, 90 min) ==== */
+/* ==== INHALT START: Ganzrationale Funktionen am Term erkennen (11BC, Woche 6, 45 min) ==== */
 const CONFIG={
   title:'Ganzrationale Funktionen: Der Term-Check',
   org:'Kontorwerk Europa · Analyseabteilung',
   mission:'Mission: Fact Sheet Term-Check',
-  missionText:'Die Analyseabteilung schickt Jonas nur einen Term, und er weiß nicht weiter. Ihr schreibt ein Fact Sheet, mit dem jeder den Graphen schon am Term erkennt. Schaffst du alle Etappen und überzeugst die Prüfer?',
+  missionText:'Die Analyseabteilung schickt Jonas nur einen Term, und er weiß nicht weiter. Ihr schreibt ein Fact Sheet, mit dem jeder den Graphen schon am Term erkennt. Schaffst du alle Etappen und überzeugst die Prüferin?',
   person:{name:'Mia Keller',role:'Analystin',ava:'👩‍💼'},
   defaultName:'Analyst', startEmoji:'📈🧩', nameQuestion:'Du startest heute in der Analyseabteilung von Kontorwerk Europa. Wie heißt du?',
   certTitle:'Analyse-Ausweis', certSub:'Ganzrationale Funktionen am Term erkennen · Fact Sheet Term-Check', certButton:'Meinen Analyse-Ausweis zeigen',
-  nextTime:'Als Nächstes findest du heraus, an welchen Stellen ein Graph die waagerechte Achse trifft. 📉',
-  minuten:90,
-  key:'sim-ganzrational-11bc-v1', code:'TERM11BC',
+  nextTime:'Gleich übst du das Gelernte in „Üben“. Als Nächstes findest du heraus, an welchen Stellen ein Graph die waagerechte Achse trifft. 📉',
+  minuten:45,
+  kuerzung:[{stufe:4,was:'Level 1: „Ein Punkt des Graphen“ (r(−2) und Punkt) als Bonus. Der Punkt an einer negativen Stelle bleibt Pflicht in der Partneraufgabe (Kontrollpunkt mit h(−2)).'}],
+  key:'sim-ganzrational-11bc-45-v1', code:'TERM11BC',
   board:{wer:'Das Analyse-Team (eure Klasse): Wir helfen Jonas, einen Graphen ohne Rechner aus dem Term einzuschätzen.',
          ziel:'Ein Fact Sheet „Den Graphen am Term erkennen“ mit drei Prüffragen, einem Beispielterm und einer begründeten Skizze.',
-         wie:'Höchste Hochzahl suchen → Schnittpunkt mit Achse finden → Spiegelbild des Graphen prüfen → Enden des Graphen festlegen → Fact Sheet schreiben.'},
-  karte:{vorlage:'gebirge',symbole:{0:'💬',1:'🧱',2:'📍',3:'🧐',4:'🪞',5:'🔭',6:'🤝',7:'📊',8:'📄',9:'🎯'}},
-  ziele:[{t:'an einem Term ablesen, welche Hochzahl die höchste ist, welche Zahl davor steht und wo der Graph die senkrechte Achse trifft.',level:[1,2]},
-         {t:'an den Hochzahlen erkennen, ob der Graph gespiegelt ist, und sagen, wohin seine Enden zeigen.',level:[4,5,6]},
-         {t:'aus einem Term ohne Rechner eine begründete Skizze des Graphen machen.',level:[5,6,8]}],
-  ws:{fach:'Mathematik 11BC',untertitel:'Ganzrationale Funktionen am Term erkennen',dauer:'2 Lernstunden à 45 min',fusszeile:'Fact Sheet Term-Check · Ganzrationale Funktionen am Term erkennen'},
-  rankText:{1:'<br>Du darfst Terme aus der Analyseabteilung allein prüfen.',2:'<br>Du erklärst neuen Kollegen, was ein Term über den Graphen verrät.',3:'<br>Du schreibst das Fact Sheet für alle Abteilungen.'}
+         wie:'Höchste Hochzahl suchen → Schnittpunkt mit Achse finden → Enden des Graphen festlegen → Spiegelbild des Graphen prüfen → Fact Sheet schreiben.'},
+  karte:{vorlage:'gebirge',symbole:{0:'💬',1:'🧱',2:'🔭',3:'🤝',4:'📊',5:'🎯'}},
+  ziele:[{t:'an einem Term die höchste Hochzahl, die Zahl davor und den Punkt auf der senkrechten Achse ablesen und weitere Punkte des Graphen ausrechnen.',level:[1,3]},
+         {t:'an den Hochzahlen sagen, wohin die Enden des Graphen zeigen und ob er gespiegelt ist, und das mit −x nachweisen.',level:[2,3]},
+         {t:'Graphen ohne Rechner den passenden Termen zuordnen und das begründen.',level:[4]}],
+  ws:{fach:'Mathematik 11BC',untertitel:'Ganzrationale Funktionen am Term erkennen',dauer:'45 min',fusszeile:'Fact Sheet Term-Check · Ganzrationale Funktionen am Term erkennen'},
+  rankText:{1:'<br>Du darfst Terme aus der Analyseabteilung allein prüfen.'}
 };
-const RANKS=['Praktikant','Junior-Analyst','Analyst','Senior-Analyst'];
+const RANKS=['Praktikant','Junior-Analyst'];
 
-/* ---------- Daten (aus lernen.md, nachgerechnet) ---------- */
+/* ---------- Daten (aus lernen.md, mit Python nachgerechnet) ---------- */
 const GR_F=x=>-(x**3)+4*x;                     // Comic-Term f(x) = −x³ + 4x
-const GR_G=x=>x**4-3*x**2+1;                   // Level 3: g(x) = x⁴ − 3x² + 1
-const GR_KK=x=>x**3+x**2;                      // Level 3: k(x) = x³ + x² (keine Symmetrie)
-const GR_H=x=>-0.5*x**4+2*x**2+3;              // Partneraufgabe, Schritt 1
-const GR_W=x=>x**4-3*x**2-2;                   // Partneraufgabe, Schritt 2 (gesuchte Skizze)
-const GR_K=x=>2*x**3-4*x+1;                    // Gegner 2 und Fehlersuche
-const GR_Q=x=>x**3-5*x;                        // Gegner 2, Punktsymmetrie nutzen
-const GR_P2=x=>-(x**4)+2*x**2+1;               // Gegner 2, Graph → Term
+const GR_R=x=>0.5*x**3-3*x+2;                  // Level 1: Punkt an der Stelle −2
+const GR_H=x=>-0.5*x**4+2*x**2+3;              // Partneraufgabe
+const GR_U=x=>x**4-3*x**2+2;                   // Gegner: Term u
+const GR_V=x=>-(x**3)+3*x;                     // Gegner: Term v
+const GR_W=x=>0.5*x**3-2*x-1;                  // Gegner: Term w
+const GR_D=x=>-(x**4)+3*x**2+2;                // Gegner: Graph ohne passenden Term
+const GR_K=x=>2*x**3-4*x+1;                    // Gegner: Aussage zur Symmetrie, Fehlersuche
 const GR_WIN={xmin:-3,xmax:3,ymin:-6,ymax:6,xgrid:0.5,xlab:1,ygrid:1,ylab:2,h:360,xt:'x',yt:'y'};
+const GR_TU='u(x)=x^4-3x^2+2',GR_TV='v(x)=-x^3+3x',GR_TW='w(x)=0{,}5x^3-2x-1';
 
 // Kurve als kurze Strecken, an ymin und ymax abgeschnitten
 function GR_SEGS(fn,o,color,w,dash){const s=[],n=180,a=o.xmin,b=o.xmax,lo=o.ymin,hi=o.ymax;
@@ -2347,33 +2423,32 @@ function GR_PLOT(fns,extra,win){const o=Object.assign({},GR_WIN,win||{});
   const segs=GR_AXES(o);(fns||[]).forEach(f=>segs.push(...GR_SEGS(f.f,o,f.color,f.w,f.dash)));
   return plotSVG(Object.assign(o,extra||{},{segs:segs.concat((extra&&extra.segs)||[])}))}
 const GR_FIG=(fn,win,extra)=>GR_PLOT([{f:fn}],extra,Object.assign({h:300},win||{}));
-const GR_BOSS1={name:'Herr Petrov',role:'Leitung Analyseabteilung',ava:'🧐'};
-const GR_BOSS2={name:'Frau Ilić',role:'Controlling',ava:'👩‍💻'};
+// Gegner-Aufgabe 1: vier Graphen ohne Etikett (A = w, B = u, C = passt zu keinem Term, D = v)
+const GR_GRAPHEN=[{n:'A',f:GR_W,ans:2},{n:'B',f:GR_U,ans:0},{n:'C',f:GR_D,ans:3},{n:'D',f:GR_V,ans:1}];
+const GR_BOSS={name:'Frau Ilić',role:'Controlling',ava:'👩‍💻'};
 
 const GL={
-  ganzrat:['ganzrationale Funktion','Ihr Term besteht nur aus Summanden der Form Zahl mal x hoch 0, 1, 2, 3 … Brüche mit x im Nenner und Wurzeln aus x kommen nicht vor.','f(x) = −x³ + 4x aus dem Comic',{sg:'die ganzrationale Funktion',pl:'die ganzrationalen Funktionen'}],
+  ganzrat:['ganzrationale Funktion','Ihr Term besteht nur aus Summanden der Form Zahl mal x hoch 0, 1, 2, 3 und so weiter. Brüche mit x im Nenner und Wurzeln aus x kommen nicht vor.','f(x) = −x³ + 4x aus dem Comic',{sg:'die ganzrationale Funktion',pl:'die ganzrationalen Funktionen'}],
   koeff:['Koeffizient','Die Zahl vor einer Potenz von x, mit Vorzeichen.','Bei 4x ist 4 der Koeffizient.',{art:'der',pl:'die Koeffizienten'}],
   grad:['Grad','Die höchste Hochzahl von x im Term. Wo sie im Term steht, ist egal.','−x³ + 4x hat den Grad 3.',{art:'der',pl:'die Grade'}],
   fuehr:['führender Koeffizient','Die Zahl vor der höchsten Potenz von x, mit Vorzeichen.','Bei −x³ + 4x ist es −1.',{sg:'der führende Koeffizient',pl:'die führenden Koeffizienten'}],
-  yab:['y-Achsenabschnitt','Die Stelle, an der der Graph die senkrechte Achse trifft. Am Term ist es die Zahl ohne x.','x⁴ − 3x² + 2 trifft die Achse bei (0 | 2).',{art:'der',pl:'die y-Achsenabschnitte'}],
+  yab:['y-Achsenabschnitt','Der Punkt, an dem der Graph die senkrechte Achse trifft. Am Term ist es die Zahl ohne x.','x⁴ − 3x² + 2 trifft die Achse bei (0 | 2).',{art:'der',pl:'die y-Achsenabschnitte'}],
+  unendl:['Verhalten im Unendlichen','Wohin der Graph ganz links und ganz rechts zeigt, wenn x sehr klein oder sehr groß wird.','die Pfeile an den Enden einer Skizze',{art:'das',pl:''}],
   achs:['Achsensymmetrie','Der Graph ist an der senkrechten Achse gespiegelt. Für jedes x gilt f(−x) = f(x).','ein Schmetterling mit gleichen Flügeln',{art:'die',pl:''}],
-  punkt:['Punktsymmetrie','Nach einer halben Drehung um den Nullpunkt sieht der Graph gleich aus. Für jedes x gilt f(−x) = −f(x).','eine Spielkarte, die kopfüber gleich aussieht',{art:'die',pl:''}],
-  unendl:['Verhalten im Unendlichen','Wohin der Graph ganz links und ganz rechts zeigt, wenn x sehr klein oder sehr groß wird.','die Pfeile an den Enden einer Skizze',{art:'das',pl:''}]
+  punkt:['Punktsymmetrie','Nach einer halben Drehung um den Ursprung sieht der Graph gleich aus. Für jedes x gilt f(−x) = −f(x).','eine Spielkarte, die kopfüber gleich aussieht',{art:'die',pl:''}]
 };
 
 function GR_COMIC(){const box=(n,e,t)=>`<div style="border:2px solid #16233a;border-radius:10px;padding:8px;background:#fff"><div style="font-weight:800;color:#c2410c">Bild ${n}</div><div style="font-size:30px;line-height:1.2">${e}</div><div>${t}</div></div>`;
   return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0">
   ${box(1,'📨','Die Analyseabteilung schickt Jonas nur einen Term: '+K('f(x)=-x^3+4x'))}
   ${box(2,'🧑‍💼😟','Jonas: „Ohne Rechner kann ich dazu nichts sagen.“')}
-  ${box(3,'👩‍💼🃏','Mia hält drei Karten hoch: „Wo trifft der Graph die senkrechte Achse?“, „Ist er gespiegelt?“, „Wohin zeigen die Enden ganz links und ganz rechts?“')}
+  ${box(3,'👩‍💼🃏','Mia hält drei Karten hoch: „Wo trifft der Graph die senkrechte Achse?“, „Wohin zeigen die Enden ganz links und ganz rechts?“, „Ist er gespiegelt?“')}
   ${box(4,'🧑‍💼✏️','Jonas grinst und beginnt zu skizzieren.')}</div>
   <p class="tip" style="margin:4px 0 0">Unternehmen, Personen und Zahlen sind für den Unterricht erfunden.</p>`}
-const GR_REGELN=()=>`<table class="tb"><tr><th>Hochzahlen im Term</th><th>Graph</th></tr><tr><td>nur gerade (0 zählt mit)</td><td>achsensymmetrisch zur y-Achse, ${K('f(-x)=f(x)')}</td></tr><tr><td>nur ungerade</td><td>punktsymmetrisch zum Ursprung, ${K('f(-x)=-f(x)')}</td></tr><tr><td>gemischt</td><td>keine der beiden Symmetrien</td></tr></table>`;
+const GR_BAUPLAN=()=>KD('f(x)=a_n x^n+\\dots+a_1x+a_0');
 const GR_ENDTAB=()=>`<table class="tb"><tr><th></th><th style="text-transform:none">${K('a_n>0')}</th><th style="text-transform:none">${K('a_n<0')}</th></tr><tr><td>Grad gerade</td><td>${GR_ENDSK(1,1)}<br>links oben, rechts oben</td><td>${GR_ENDSK(0,0)}<br>links unten, rechts unten</td></tr><tr><td>Grad ungerade</td><td>${GR_ENDSK(0,1)}<br>links unten, rechts oben</td><td>${GR_ENDSK(1,0)}<br>links oben, rechts unten</td></tr></table>`;
-function DATA(){return `<h4 style="margin:4px 0">Der Bauplan</h4>${KD('f(x)=a_n x^n+\\dots+a_1x+a_0')}<p class="tip">Hochzahlen 0, 1, 2, 3 …, die Zahlen davor dürfen negativ oder Kommazahlen sein.</p>
- ${levelOpen(4)?`<h4 style="margin:12px 0 4px">Spiegelbild</h4>${GR_REGELN()}`:''}
- ${levelOpen(5)?`<h4 style="margin:12px 0 4px">Enden</h4>${GR_ENDTAB()}`:''}
- <details class="given"><summary>💬 Comic aus der Analyseabteilung</summary><div class="gb">${GR_COMIC()}</div></details>`}
+// Daten & Formeln: Die Merkkästen der Level zeigt die Engine selbst darüber. Hier nur die gegebenen Daten.
+function DATA(){return `<details class="given" open><summary>💬 Comic aus der Analyseabteilung</summary><div class="gb">${GR_COMIC()}</div></details>`}
 
 /* ---------- Mini-Skizzen ---------- */
 // Achsenkreuz in der Mitte (Nullpunkt bei 60 | 46)
@@ -2384,95 +2459,21 @@ function GR_ENDSK(l,r){const yl=l?10:82,yr=r?10:82,c1=l?84:8,c2=r?84:8;
   return SKIZZE(`${GR_KREUZ}<path d="M14 ${yl}C40 ${c1},80 ${c2},106 ${yr}" stroke="#5b3fc4" stroke-width="3.5"/>${pfeil(14,yl,!!l,true)}${pfeil(106,yr,!!r,false)}`,{aria:'Kurve mit Pfeilen an den Enden'})}
 const GR_SK1=()=>SKIZZE(`<rect x="8" y="44" width="30" height="24" stroke-width="2.5"/><rect x="45" y="44" width="30" height="24" stroke-width="2.5"/><rect x="82" y="44" width="30" height="24" stroke-width="2.5"/><rect x="66" y="20" width="14" height="14" stroke="#c2410c" fill="#fde3d3" stroke-width="3"/><path d="M14 56h18M51 56h18M88 56h18" stroke="#8a97a8" stroke-width="3"/>`,{aria:'Drei Summanden, bei einem ist die hochgestellte Zahl markiert'});
 const GR_SK2=()=>SKIZZE(`${GR_KREUZ}<path d="M12 80C34 10,50 20,60 30C72 42,90 60,108 14" stroke="#5b3fc4" stroke-width="3.5"/><circle cx="60" cy="30" r="6" fill="#c2410c" stroke="none"/>`,{aria:'Kurve mit markiertem Punkt auf der senkrechten Achse'});
-const GR_SK3=()=>SKIZZE(`${GR_KREUZ}<path d="M14 10C26 78,46 74,60 40C74 74,94 78,106 10" stroke="#5b3fc4" stroke-width="3.5"/><path d="M40 22h40" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M40 22l7-4M40 22l7 4M80 22l-7-4M80 22l-7 4" stroke="#c2410c" stroke-width="2.5"/>`,{aria:'Kurve, die links und rechts gleich aussieht'});
-const GR_SK4=()=>GR_ENDSK(1,0);
+const GR_SK3=()=>GR_ENDSK(1,0);
+const GR_SK4=()=>SKIZZE(`${GR_KREUZ}<path d="M14 10C26 78,46 74,60 40C74 74,94 78,106 10" stroke="#5b3fc4" stroke-width="3.5"/><path d="M40 22h40" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="4 4"/><path d="M40 22l7-4M40 22l7 4M80 22l-7-4M80 22l-7 4" stroke="#c2410c" stroke-width="2.5"/>`,{aria:'Kurve, die links und rechts gleich aussieht'});
 const GR_PRODUKT=()=>SKIZZE.blatt(`<text x="36" y="15" font-size="7" font-weight="700" fill="#132033" stroke="none">Fact Sheet</text>
   <text x="36" y="25" font-size="6" fill="#132033" stroke="none">1 ✓  2 ✓  3 ✓</text>
   <text x="36" y="34" font-size="6" fill="#132033" stroke="none">f(x) = −x³ + 4x</text>
   <path d="M62 38v16M54 46h28" stroke-width="1.2"/><path d="M55 38C62 52,64 52,68 46C72 40,74 40,81 54" stroke="#5b3fc4" stroke-width="1.8"/>`,{zeilen:2,aria:'Fact Sheet mit drei Prüffragen, Beispielterm und Skizze'});
 
-/* ---------- Simulationen ---------- */
-const grN=v=>{const r=Math.round(v*100)/100;return fmt(r,Number.isInteger(r)?0:(Number.isInteger(r*10)?1:2))};
-function simAchse(c,api){   // Level 2: die Zahl ohne x am Regler verändern
-  let cc=-1;const ZIEL=2,o=Object.assign({},GR_WIN,{h:400});
-  const pl=makePlot(c,o);const ro=document.createElement('div');ro.className='readout';c.appendChild(ro);
-  const say=statusFb(c);const q2=document.createElement('div');let asked=false;
-  const fn=x=>0.5*x**3-2*x+cc;
-  const draw=()=>{const segs=GR_AXES(o).concat(GR_SEGS(fn,o,'#5b3fc4'));
-    pl.draw({segs,rings:[{x:0,y:ZIEL,color:'#c2410c',r:14}],marks:[{x:0,y:cc,color:'#5b3fc4'}]});
-    ro.innerHTML=`<span>Term: ${K('0{,}5x^3-2x'+(cc<0?'-':'+')+grN(Math.abs(cc)).replace(',','{,}'))}</span><span>Der Graph trifft die senkrechte Achse bei <b>y = ${grN(cc)}</b></span>`;
-    if(cc===ZIEL&&!asked){asked=true;say('ok','✅ Der Graph geht jetzt durch den orangen Ring bei '+K('(0\\mid 2)')+'.');
-      mcqW(q2,{q:'Warum hängt der Punkt auf der senkrechten Achse nur von der Zahl ohne x ab?',o:[
-        {t:'Bei x = 0 werden alle Summanden mit x zu null.',ok:1,fb:'Genau. Übrig bleibt nur die Zahl ohne x, also f(0).'},
-        {t:'Die Zahl ohne x ist immer die größte im Term.',fb:'Hier ist 2 kleiner als manche Werte. Entscheidend ist, was bei x = 0 übrig bleibt.'},
-        {t:'Die höchste Hochzahl wirkt bei x = 0 am stärksten.',fb:'Bei x = 0 ist auch x³ gleich null. Die Hochzahl spielt dort keine Rolle.'},
-        {t:'Bei x = 0 liegt der Graph immer am höchsten.',fb:'Das stimmt nicht. Bei x = 0 fallen nur alle Summanden mit x weg.'}]},api.solved,api.wrong)}};
-  const ctl=ctlRow({label:'Zahl ohne x',min:-3,max:3,step:0.5,val:cc,fmtV:v=>grN(v),onChange:v=>{cc=v;draw()}});
-  c.appendChild(ctl);c.appendChild(q2);draw();say('info','Verändere die Zahl ohne x. Beobachte, wo der Graph die senkrechte Achse trifft.');
-  api.setAuto(()=>{ctl.set(ZIEL)});
-}
-const GR_SYM=[{n:'g',f:GR_G,tex:'g(x)=x^4-3x^2+1',ans:0},{n:'f',f:GR_F,tex:'f(x)=-x^3+4x',ans:1},{n:'k',f:GR_KK,tex:'k(x)=x^3+x^2',ans:2}];
-const GR_SYMWAHL=['gleiche Werte: Spiegelbild an der senkrechten Achse','umgekehrte Vorzeichen: halbe Drehung um den Nullpunkt','weder gleich noch umgekehrt: keins von beiden'];
-function simSpiegel(c,api){   // Level 3: Werte bei x und −x vergleichen
-  let t=0,u=1;const okd=[0,0,0],o=Object.assign({},GR_WIN,{h:400});
-  const tabs=document.createElement('div');tabs.className='btnrow';c.appendChild(tabs);
-  const pl=makePlot(c,o);const ro=document.createElement('div');ro.className='readout';c.appendChild(ro);
-  const ctl=ctlRow({label:'Stelle x',min:0.5,max:2,step:0.5,val:u,fmtV:v=>`${grN(v)} und ${grN(-v)}`,onChange:v=>{u=v;draw()}});c.appendChild(ctl);
-  const wahl=document.createElement('div');wahl.className='opts';c.appendChild(wahl);
-  const say=statusFb(c);const q2=document.createElement('div');c.appendChild(q2);
-  const draw=()=>{const S=GR_SYM[t],a=S.f(u),b=S.f(-u);
-    tabs.innerHTML=GR_SYM.map((s,i)=>`<button class="btn ${i===t?'blue':'sec'} small" data-i="${i}">${okd[i]?'✅ ':''}${s.n}(x)</button>`).join('');
-    pl.draw({segs:GR_AXES(o).concat(GR_SEGS(S.f,o,'#5b3fc4')),marks:[{x:u,y:a,color:'#c2410c'},{x:-u,y:b,color:'#17607a'}]});
-    ro.innerHTML=`<span>${K(S.tex)}</span><span style="color:#c2410c">Wert bei ${grN(u)}: <b>${grN(a)}</b></span><span style="color:#17607a">Wert bei ${grN(-u)}: <b>${grN(b)}</b></span>`;
-    wahl.innerHTML=okd[t]?`<p class="tip">✅ ${GR_SYMWAHL[S.ans]}</p>`:GR_SYMWAHL.map((w,i)=>`<button class="opt" data-w="${i}">${w}</button>`).join('')};
-  tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;t=+b.dataset.i;draw()};
-  wahl.onclick=e=>{const b=e.target.closest('button[data-w]');if(!b)return;const w=+b.dataset.w,S=GR_SYM[t];
-    if(w===S.ans){okd[t]=1;say('ok',`✅ ${S.n}(x): ${GR_SYMWAHL[w]}.`);const nx=okd.indexOf(0);if(nx>=0)t=nx;draw();if(nx<0)fin()}
-    else{api.wrong();say('bad',w===0?'❌ Vergleiche die beiden Werte genau. Sind sie wirklich gleich, auch bei anderen Stellen?':w===1?'❌ Sind die Werte wirklich Gegenzahlen, also gleich groß mit umgekehrtem Vorzeichen? Prüfe mehrere Stellen.':'❌ Schau noch einmal hin: Die beiden Werte hängen hier fest zusammen.')}};
-  let fertig=false;const fin=()=>{if(fertig)return;fertig=true;say('ok','✅ Alle drei Graphen geprüft.');
-    mcqW(q2,{q:'Was fällt an den Hochzahlen der drei Terme auf?',o:[
-      {t:'g hat nur gerade, f nur ungerade, k gemischte Hochzahlen.',ok:1,fb:'Genau. Die Zahl 1 in g zählt als 1 · x⁰, also mit gerader Hochzahl 0.'},
-      {t:'g und f haben ein Minus im Term, k hat keins.',fb:'Das Vorzeichen entscheidet nicht über die Spiegelung. Schau auf die Hochzahlen.'},
-      {t:'Nur die erste Hochzahl zählt, die anderen sind egal.',fb:'k beginnt mit x³ wie f, ist aber nicht gespiegelt. Alle Hochzahlen zählen.'},
-      {t:'g hat die höchste Hochzahl, deshalb ist g gespiegelt.',fb:'Die Größe der Hochzahl zählt nicht, nur ob sie gerade oder ungerade ist.'}]},api.solved,api.wrong)};
-  draw();say('info','Wähle einen Graphen, verschiebe die Stelle und vergleiche die Werte bei x und −x. Entscheide dann.');
-  api.setAuto(()=>{okd.fill(1);draw();fin()});
-}
-const GR_ZOOM=[{a:2,y:8,yg:1,yl:2,xg:0.5,xl:1},{a:3,y:30,yg:5,yl:10,xg:0.5,xl:1},{a:5,y:150,yg:25,yl:50,xg:1,xl:1},{a:10,y:1000,yg:100,yl:500,xg:1,xl:5},{a:20,y:8000,yg:1000,yl:4000,xg:2,xl:10}];
-function simZoom(c,api){   // Level 4: herauszoomen, der höchste Summand gewinnt
-  let zi=0,asked=false;const pl=makePlot(c,Object.assign({},GR_WIN,{h:400}));const ro=document.createElement('div');ro.className='readout';c.appendChild(ro);
-  const ck=checklist(['Fenster mindestens bis x = 10 eingestellt']);const say=statusFb(c);const q2=document.createElement('div');
-  const draw=()=>{const Z=GR_ZOOM[zi],o={xmin:-Z.a,xmax:Z.a,ymin:-Z.y,ymax:Z.y,xgrid:Z.xg,xlab:Z.xl,ygrid:Z.yg,ylab:Z.yl,h:400,xt:'x',yt:'y'};
-    pl.draw(Object.assign({},o,{segs:GR_AXES(o).concat(GR_SEGS(x=>-(x**3),o,'#c2410c',3,1),GR_SEGS(GR_F,o,'#5b3fc4',3.5))}));
-    ro.innerHTML=`<span>lila: ${K('f(x)=-x^3+4x')}</span><span>orange gestrichelt: nur ${K('-x^3')}</span><span>bei x = ${Z.a}: f = <b>${fmt(GR_F(Z.a),0)}</b>, nur ${K('-x^3')}: <b>${fmt(-(Z.a**3),0)}</b></span>`;
-    ck.set(0,Z.a>=10);
-    if(Z.a>=10&&!asked){asked=true;say('ok','✅ Von weitem liegen beide Kurven fast aufeinander.');
-      mcqW(q2,{q:'Was bestimmt, wohin der Graph ganz links und ganz rechts zeigt?',o:[
-        {t:'der Summand mit der höchsten Hochzahl, hier '+K('-x^3'),ok:1,fb:'Genau. Für große x wächst x³ viel schneller als 4x: bei x = 10 sind es −1000 gegen 40.'},
-        {t:'der Summand '+K('4x')+', weil die Zahl 4 größer ist',fb:'Die 4 ist größer als 1, aber x³ wächst viel schneller. Bei x = 10 sind es 1000 gegen 40.'},
-        {t:'beide Summanden gleich stark, sie heben sich auf',fb:'Bei x = 10 ist −x³ = −1000 und 4x = 40. Von Aufheben kann keine Rede sein.'},
-        {t:'die Zahl ohne x, also der Punkt auf der Achse',fb:'Die Zahl ohne x sagt nur etwas über die Mitte des Graphen bei x = 0.'}]},api.solved,api.wrong)}};
-  const ctl=ctlRow({label:'Fenster',min:0,max:GR_ZOOM.length-1,step:1,val:zi,fmtV:v=>`x von −${GR_ZOOM[v].a} bis ${GR_ZOOM[v].a}`,onChange:v=>{zi=v;draw()}});
-  c.appendChild(ctl);c.appendChild(ck);c.appendChild(q2);draw();
-  say('info','Zoome mit dem Regler heraus. Vergleiche die lila Kurve mit der orangen.');
-  api.setAuto(()=>{ctl.set(3)});
-}
-
-/* ---------- Fact Sheet (Handlungsprodukt) ---------- */
+/* ---------- Fact Sheet (Handlungsprodukt, letzte Gegner-Aufgabe) ---------- */
 function grDoc(){return `<div class="doc"><div class="stamp">TC-6</div><h4>Fact Sheet: Den Graphen am Term erkennen</h4><dl>
 <dt>Beispielterm</dt><dd>${K('f(x)=-x^3+4x')}, Grad 3, führender Koeffizient −1</dd>
 <dt>1. Wo trifft der Graph die senkrechte Achse?</dt><dd>Zahl ohne x ablesen: ${K('f(0)=0')}, also ${K('(0\\mid 0)')}</dd>
-<dt>2. Ist er gespiegelt?</dt><dd>Nur ungerade Hochzahlen 3 und 1: punktsymmetrisch zum Ursprung, Probe ${K('f(1)=3')}, ${K('f(-1)=-3')}</dd>
-<dt>3. Wohin zeigen die Enden?</dt><dd>Grad ungerade, führender Koeffizient negativ: von links oben nach rechts unten</dd>
+<dt>2. Wohin zeigen die Enden?</dt><dd>Grad 3 ungerade, führender Koeffizient −1 negativ: von links oben nach rechts unten</dd>
+<dt>3. Ist der Graph gespiegelt?</dt><dd>${K('f(-x)=x^3-4x=-f(x)')}: punktsymmetrisch zum Ursprung</dd>
 <dt>Skizze</dt><dd>${GR_FIG(GR_F,{h:240},{marks:[{x:0,y:0,color:'#c2410c'}]})}</dd>
-<dt>Begründung</dt><dd>${esc(state.sim.begr||'—')}</dd>
 <dt>Erstellt von</dt><dd>${nm()} · Analyseabteilung · ${new Date().toLocaleDateString('de-DE')}</dd></dl></div>`}
-function grText(){return ['Fact Sheet: Den Graphen am Term erkennen','',
-'Beispielterm: f(x) = −x³ + 4x, Grad 3, führender Koeffizient −1',
-'1. Wo trifft der Graph die senkrechte Achse? f(0) = 0, also (0 | 0)',
-'2. Ist er gespiegelt? Nur ungerade Hochzahlen: punktsymmetrisch zum Ursprung, f(1) = 3 und f(−1) = −3',
-'3. Wohin zeigen die Enden? Grad ungerade, führender Koeffizient negativ: von links oben nach rechts unten',
-'Begründung: '+(state.sim.begr||'—'),'Erstellt von: '+(state.name||CONFIG.defaultName)].join('\n')}
 
 /* ---------- Aufwärmen (Vorwochen, aus den Abrufkarten des Lerncoachs) ---------- */
 const AUFWAERMEN=[
@@ -2480,7 +2481,7 @@ const AUFWAERMEN=[
    {t:'32 €, denn 12 + 0,08 · 250 = 32',ok:1,fb:'Genau: erst 0,08 · 250 = 20, dann 12 dazu.'},
    {t:'20 €, denn 0,08 · 250 = 20',fb:'Der Grundpreis von 12 € fehlt.'},
    {t:'3 020 €, denn (12 + 0,08) · 250',fb:'Punkt vor Strich: Erst 0,08 · 250, dann 12 dazu.'},
-   {t:'262 €, denn 12 + 250 = 262',fb:'Die Menge wird mit 0,08 € je Einheit multipliziert.'}]},
+   {t:'262 €, denn 12 + 250 = 262',fb:'Du multiplizierst die Menge mit 0,08 € je Einheit.'}]},
  {woche:5,q:`Für die Kosten bei 250 Einheiten schreibt jemand ${K('K(32)=250')}. Was ist falsch?`,o:[
    {t:'Stelle und Wert vertauscht, richtig ist K(250) = 32.',ok:1,fb:'Genau: In der Klammer steht die Eingabe, also die Menge 250.'},
    {t:'Der Preis ist falsch berechnet, richtig ist K(250) = 20.',fb:'20 € gehören zu 100 Einheiten, nicht zu 250.'},
@@ -2494,280 +2495,142 @@ const AUFWAERMEN=[
 ];
 
 /* ---------- Etappen ---------- */
-const H1='Stunde 1 · 45 min',H2='Stunde 2 · 45 min';
+const H1='Stunde 1 · 45 min';
 const LEVELS=[
 /* ===== 0 Einstieg ===== */
 {title:'Einstieg: Nur ein Term',tag:'Einstieg',sub:'Wer sind wir? Was ist das Ziel? Wie erreichen wir es?',badge:'🧭 Auftrag geklärt',num:'💬',hour:H1,short:'Einstieg',steps:[
  {type:'info',html:()=>`<div class="newmail"><span class="dot"></span><b>Neu im Teamkanal</b>&nbsp;· Analyseabteilung</div>${GR_COMIC()}
-   <div class="task"><b>Leitfrage:</b> Welche Teile des Terms musst du für jede der drei Karten von Mia anschauen?<br><b>Dein Auftrag:</b> Schau dir den Comic genau an. Danach klärt ihr gemeinsam im Plenum: <b>Wer sind wir? Was ist das Ziel?</b> Dann plant ihr, <b>wie ihr es erreicht</b>. Den Comic findest du jederzeit unter 📂.</div>`},
+   <div class="task"><b>Leitfrage:</b> Welche Teile des Terms musst du für jede der drei Karten von Mia anschauen?<br><b>Dein Auftrag:</b> Schau dir den Comic genau an. Danach klärt ihr gemeinsam in der Klasse: <b>Wer sind wir? Was ist das Ziel?</b> Dann plant ihr, <b>wie ihr es erreicht</b>. Den Comic findest du jederzeit unter 📂.</div>`},
  {type:'kette',title:'Frage 3: Wie erreichen wir das Ziel?',
   ziel:'Das Fact Sheet für Jonas schreiben',bild:()=>GR_PRODUKT(),
   schritte:[{t:'Höchste Hochzahl suchen',fig:()=>GR_SK1(),fach:'Grad und führender Koeffizient',level:1},
-            {t:'Schnittpunkt mit Achse finden',fig:()=>GR_SK2(),fach:'y-Achsenabschnitt',level:[2,3]},
-            {t:'Spiegelbild des Graphen prüfen',fig:()=>GR_SK3(),fach:'Achsen- und Punktsymmetrie',level:4},
-            {t:'Enden des Graphen festlegen',fig:()=>GR_SK4(),fach:'Verhalten im Unendlichen',level:[5,6,7]}],
-  warum:['Bevor wir etwas über den Graphen sagen, müssen wir wissen, aus welchen Teilen der Term besteht.','Der Schnittpunkt mit der senkrechten Achse ist der erste feste Punkt für die Skizze.','Wer die Spiegelung kennt, muss nur eine Hälfte des Graphen genau überlegen.','Erst mit den Enden ist die Skizze vollständig und kann begründet werden.'],
-  hints:['Schau auf das Bild des Fact Sheets. Was steht darauf?','Mit den Enden wird die Skizze fertig. Das kommt also zuletzt.','Ganz am Anfang schaut man sich die Teile des Terms an.']},
- {type:'info',html:()=>person(`<p>Stark, ${nm()}! Ihr wisst jetzt, was zu tun ist. Unterwegs prüfen zwei Kollegen eure Ergebnisse. Überzeugt sie!</p>`)+
+            {t:'Schnittpunkt mit Achse finden',fig:()=>GR_SK2(),fach:'y-Achsenabschnitt',level:1},
+            {t:'Enden des Graphen festlegen',fig:()=>GR_SK3(),fach:'Verhalten im Unendlichen',level:2},
+            {t:'Spiegelbild des Graphen prüfen',fig:()=>GR_SK4(),fach:'Achsen- und Punktsymmetrie',level:3}],
+  warum:['Bevor wir etwas über den Graphen sagen, müssen wir wissen, aus welchen Teilen der Term besteht.','Der Schnittpunkt mit der senkrechten Achse ist der erste feste Punkt für die Skizze.','Für die Enden braucht man die höchste Hochzahl und die Zahl davor aus Schritt 1.','Mit dem Spiegelbild ist die Skizze vollständig, und du kannst sie begründen.'],
+  hints:['Schau auf das Bild des Fact Sheets. Was steht darauf?','Ganz am Anfang schaut man sich die Teile des Terms an.','Für die Enden braucht man die höchste Hochzahl. Das Spiegelbild kommt zuletzt.']},
+ {type:'info',html:()=>person(`<p>Stark, ${nm()}! Ihr wisst jetzt, was zu tun ist. Am Ende prüft Frau Ilić aus dem Controlling eure Ergebnisse. Überzeugt sie!</p>`)+
    `<div class="mission" style="margin-top:6px"><h3>🧭 Unser Auftrag</h3><dl><dt>Wer?</dt><dd>${CONFIG.board.wer}</dd><dt>Ziel?</dt><dd>${CONFIG.board.ziel}</dd><dt>Wie?</dt><dd>${CONFIG.board.wie}</dd></dl></div>
-   <div class="task"><b>Stunde 1:</b> Level 1 Der Bauplan → Level 2 Der Punkt auf der Achse → ⚔️ Term-Check → Level 3 Spiegelbild → Level 4 Die Enden<br><b>Stunde 2:</b> 🤝 Partneraufgabe → ⚔️ Graphen-Check → 🏁 Fact Sheet → 🎯 Quiz</div>
-   <div class="merke"><b>🎖 Dein Rang:</b> Du startest als <b>Praktikant</b>. Jeder überzeugte Prüfer bringt dich eine Stufe höher: Junior-Analyst → Analyst → Senior-Analyst.</div>`}
+   <div class="task"><b>Fahrplan:</b> Level 1 Der Bauplan → Level 2 Enden und Spiegelbild → 🤝 Partneraufgabe → ⚔️ Graphen-Check mit Fact Sheet → 🎯 Quiz</div>
+   <div class="merke spiel"><b>🎖 Dein Rang:</b> Du startest als <b>Praktikant</b>. Überzeugst du Frau Ilić, wirst du Junior-Analyst.</div>`}
 ]},
 /* ===== 1 Level 1 ===== */
-{title:'Level 1: Der Bauplan des Terms',blatt:'1',tag:'Lernabschnitt 1',sub:'Ganzrational, Grad und führender Koeffizient',badge:'🧱 Bauplan-Leser',num:1,hour:H1,short:'Bauplan',
- ichkann:['Ich kann erkennen, ob in einem Term nur Potenzen von x mit den Hochzahlen 0, 1, 2, 3 … vorkommen.','Ich kann die höchste Hochzahl eines Terms und die Zahl davor angeben, auch wenn sie nicht vorne steht.'],
- ik:[0,0],
+{title:'Level 1: Der Bauplan des Terms',blatt:'1',tag:'Lernabschnitt 1',sub:'Grad, führender Koeffizient, y-Achsenabschnitt und Punkte',badge:'🧱 Bauplan-Leser',num:1,hour:H1,short:'Bauplan',
+ ichkann:['Ich kann erkennen, ob ein Term nur die Hochzahlen 0, 1, 2, 3 … hat, und die höchste Hochzahl mit der Zahl davor nennen.','Ich kann am Term ablesen, wo der Graph die senkrechte Achse trifft, und weitere Punkte des Graphen ausrechnen.'],
+ ik:[0,1],
  steps:[
- {type:'info',html:()=>person(`<p>Hallo ${nm()}! Der Term ${K('f(x)=-x^3+4x')} besteht aus Summanden der Form <b>Zahl mal x hoch 0, 1, 2, 3 …</b> Eine Funktion mit so einem Term heißt ${T('ganzrat')}.</p>`)+
-   `${KD('f(x)=a_n x^n+\\dots+a_1x+a_0')}<div class="merke"><ul style="margin:0"><li>Die Zahl vor einer Potenz heißt ${T('koeff')}, z. B. 4 bei ${K('4x')}.</li><li>Die höchste Hochzahl ist der ${T('grad')}, bei ${K('f')} also 3.</li><li>Die Zahl vor der höchsten Potenz ist der ${T('fuehr','führende Koeffizient')}, bei ${K('f')} also −1.</li><li>Die Zahl ohne x zählt als ${K('a_0\\cdot x^0')}, denn ${K('x^0=1')}.</li></ul></div><div class="task"><b>Ziel dieses Levels:</b> Du erkennst ganzrationale Terme und liest ihren Bauplan ab.</div>`,
-  einfach:{html:()=>person(`<p>Hallo ${nm()}! Der Term ${K('f(x)=-x^3+4x')} besteht nur aus Teilen wie <b>Zahl mal x hoch 3</b> oder <b>Zahl mal x</b>. So eine Funktion heißt ${T('ganzrat')}.</p>`)+
-   `<div class="merke"><ul style="margin:0"><li>Die Zahl vor x heißt ${T('koeff')}.</li><li>Die größte Hochzahl heißt ${T('grad')}. Bei ${K('f')} ist das 3.</li><li>Die Zahl vor der größten Hochzahl heißt ${T('fuehr')}. Bei ${K('f')} ist das −1.</li></ul></div>`},
-  profi:{html:()=>person(`<p>Eine ${T('ganzrat')} hat einen Term ${K('f(x)=a_n x^n+\\dots+a_1x+a_0')} mit ${K('n\\in\\mathbb{N}')} und reellen ${T('koeff','Koeffizienten')} ${K('a_i')}. Der ${T('grad')} ist der höchste Exponent mit ${K('a_n\\neq 0')}, ${K('a_n')} ist der ${T('fuehr','führende Koeffizient')}.</p>`)}},
- {type:'decide',title:'Vier Terme aus der Analyseabteilung',text:`${OP('Entscheide')} für jeden Term, ob er zu einer ganzrationalen Funktion gehört.`,
-  wb:{w:['ganzrat','koeff'],s:['… ist nicht ganzrational, weil …','Die Hochzahl … ist …']},
-  actions:['ganzrational','nicht ganzrational'],
-  cards:[{title:K('a(x)=2x^3-5x+1'),ans:0,fb:['','Alle Hochzahlen sind 3, 1 und 0. Das sind natürliche Zahlen, also ganzrational.'],okfb:'Hochzahlen 3, 1 und 0: ganzrational.'},
-         {title:K('b(x)=2x^3+\\dfrac{1}{x}'),ans:1,fb:['Schau auf '+K('\\frac{1}{x}=x^{-1}')+'. Die Hochzahl −1 ist keine natürliche Zahl.',''],okfb:K('\\frac{1}{x}=x^{-1}')+' hat keine natürliche Hochzahl.'},
-         {title:K('c(x)=4-0{,}5x^2'),ans:0,fb:['','Kommazahlen und Minus vor den Koeffizienten sind erlaubt. Die Reihenfolge spielt keine Rolle.'],okfb:'Koeffizienten dürfen negativ oder Kommazahlen sein.'},
-         {title:K('d(x)=3\\sqrt{x}+2'),ans:1,fb:['Eine Wurzel aus x ist '+K('x^{1/2}')+'. Die Hochzahl ist keine natürliche Zahl.',''],okfb:K('\\sqrt{x}=x^{1/2}')+' hat keine natürliche Hochzahl.'}],
-  hints:['Prüfe bei jedem Summanden die Hochzahl von x.','Erlaubt sind nur 0, 1, 2, 3 … Die Zahlen davor dürfen beliebig sein.','Ein Bruch mit x im Nenner und eine Wurzel aus x sind nicht erlaubt.']},
- {type:'beispiel',title:'So liest Mia einen Term',wer:'Mia Keller (Analystin)',text:`Mia bestimmt Grad und führenden Koeffizienten von ${K('g(x)=3x^2-5x^4+2')}.`,
-  zeilen:[K('g(x)=3x^2-5x^4+2'),'nach Hochzahlen ordnen: '+K('g(x)=-5x^4+3x^2+2'),'höchste Hochzahl 4, also Grad 4','führender Koeffizient: ___'],
-  luecke:{zeile:3,o:[{t:K('-5'),ok:1,fb:'Richtig: Die Zahl vor x⁴ ist −5, mit Vorzeichen.'},{t:K('+3'),fb:'3 steht vor dem ersten Summanden. Es zählt die Zahl vor der höchsten Potenz x⁴.'},{t:K('+5'),fb:'Das Vorzeichen gehört dazu: vor x⁴ steht −5.'},{t:K('+2'),fb:'2 ist die Zahl ohne x. Gesucht ist die Zahl vor x⁴.'}]},
-  okfb:'Jetzt bestimmst du so den Bauplan eines neuen Terms.',
+ {type:'info',html:()=>person(`<p>Hallo ${nm()}! Der Term ${K('f(x)=-x^3+4x')} besteht aus Summanden der Form <b>Zahl mal x hoch 0, 1, 2, 3 und so weiter.</b> Eine Funktion mit so einem Term heißt ${T('ganzrat')}.</p>`)+
+   `<div class="merke"><b>Merke: Der Bauplan</b>${GR_BAUPLAN()}<ul style="margin:0"><li>Erlaubt sind nur die Hochzahlen 0, 1, 2, 3 … Nicht ganzrational sind zum Beispiel ${K('\\frac{1}{x}')} und ${K('\\sqrt{x}')}.</li><li>Die Zahl vor einer Potenz heißt ${T('koeff')}, z. B. 4 bei ${K('4x')}.</li><li>Die höchste Hochzahl ist der ${T('grad')}, egal wo sie im Term steht.</li><li>Die Zahl vor der höchsten Potenz ist der ${T('fuehr','führende Koeffizient')} ${K('a_n')}, mit Vorzeichen.</li><li>Bei ${K('x=0')} fallen alle Summanden mit x weg: ${K('f(0)=a_0')} ist der ${T('yab')}, Punkt ${K('(0\\mid a_0)')}.</li><li>Ein Punkt des Graphen heißt ${K('(x\\mid f(x))')}: erst die Stelle, dann der Wert. Negative Stellen in Klammern rechnen: ${K('(-2)^3=-8')}, ${K('(-2)^2=4')}.</li></ul></div><div class="task"><b>Ziel dieses Levels:</b> Du liest den Bauplan eines Terms ab.</div>`},
+ {type:'beispiel',title:'So liest Mia einen Term',wer:'Mia Keller (Analystin)',text:`Mia schreibt den Bauplan von ${K('g(x)=3x^2-5x^4+2')} auf.`,
+  zeilen:[K('g(x)=3x^2-5x^4+2'),'nach Hochzahlen ordnen: '+K('g(x)=-5x^4+3x^2+2'),'höchste Hochzahl 4, also Grad 4','führender Koeffizient: ___','Zahl ohne x: '+K('g(0)=2')+', also Punkt '+K('(0\\mid 2)')],
+  luecke:{zeile:3,o:[{t:K('-5'),ok:1,fb:'Richtig: Die Zahl vor x⁴ ist −5, mit Vorzeichen.'},{t:K('+3'),fb:'3 steht vor dem ersten Summanden. Es zählt die Zahl vor der höchsten Potenz x⁴.'},{t:K('+5'),fb:'Das Vorzeichen gehört dazu: Vor x⁴ steht −5.'},{t:K('+2'),fb:'2 ist die Zahl ohne x. Gesucht ist die Zahl vor x⁴.'}]},
+  okfb:'Jetzt liest du so den Bauplan eines neuen Terms.',
   hints:['Zeile 2 hat den Term nach Hochzahlen geordnet.','Der führende Koeffizient steht vor der höchsten Potenz.','Vor x⁴ steht −5.']},
- {type:'calc',title:'Der Bauplan von p',text:`Die Analyseabteilung schickt ${K('p(x)=4x-2x^5+0{,}5x^3+7')}. ${OP('Bestimme')} den Grad und den führenden Koeffizienten.`,
-  wb:{w:['grad','fuehr'],s:['Die höchste Hochzahl ist …, also …']},
-  rows:[{pre:'Grad:',ans:5,tol:.001,traps:[[1,'1 ist die Hochzahl des ersten Summanden 4x. Es zählt die höchste Hochzahl.'],[3,'x³ ist nicht die höchste Potenz. Suche weiter.'],[9,'Die Hochzahlen werden nicht addiert. Gesucht ist die höchste.']]},
-        {pre:'führender Koeffizient:',ans:-2,tol:.001,traps:[[4,'4 steht vor dem ersten Summanden. Es zählt die Zahl vor x⁵.'],[2,'Vorzeichen! Vor x⁵ steht −2.'],[0.5,'0,5 steht vor x³. Gesucht ist die Zahl vor der höchsten Potenz.'],[7,'7 ist die Zahl ohne x.']]}],
-  after:`Grad 5, führender Koeffizient −2. Geordnet: ${K('p(x)=-2x^5+0{,}5x^3+4x+7')}.`,
-  einfach:{text:`${OP('Bestimme')} bei ${K('p(x)=4x-2x^5+0{,}5x^3+7')} die größte Hochzahl (Grad) und die Zahl davor (führender Koeffizient). Ordne den Term zuerst nach Hochzahlen.`},
-  hints:['Ordne den Term nach Hochzahlen, die größte zuerst.','Die Hochzahlen sind 1, 5, 3 und 0.','Vor x⁵ steht −2.'],
-  twin:{type:'calc',title:'Zwilling: ein anderer Term',text:`${OP('Bestimme')} Grad und führenden Koeffizienten von ${K('q(x)=6x+3x^4-2x^2-9')}.`,
-   rows:[{pre:'Grad:',ans:4,tol:.001,traps:[[1,'Es zählt die höchste Hochzahl, nicht die erste.']]},{pre:'führender Koeffizient:',ans:3,tol:.001,traps:[[6,'6 steht vor dem ersten Summanden, nicht vor x⁴.']]}],
-   after:'Grad 4, führender Koeffizient 3.'}}
+ {type:'calc',title:'Der Bauplan von p',text:`Die Analyseabteilung schickt ${K('p(x)=4x-2x^5+0{,}5x^3+7')}. ${OP('Bestimme')} den Grad, den führenden Koeffizienten und den y-Achsenabschnitt.`,
+  wb:{w:['grad','fuehr','yab'],s:['Die höchste Hochzahl ist …, also …','Bei x = 0 bleibt nur … übrig.']},
+  rows:[{pre:'Grad:',ans:5,tol:.001,traps:[[1,'1 ist die Hochzahl des ersten Summanden 4x. Es zählt die höchste Hochzahl.'],[3,'x³ ist nicht die höchste Potenz. Suche weiter.'],[9,'Du addierst die Hochzahlen nicht. Gesucht ist die höchste.']]},
+        {pre:'führender Koeffizient:',ans:-2,tol:.001,traps:[[4,'4 steht vor dem ersten Summanden. Es zählt die Zahl vor x⁵.'],[2,'Vorzeichen! Vor x⁵ steht −2.'],[0.5,'0,5 steht vor x³. Gesucht ist die Zahl vor der höchsten Potenz.'],[7,'7 ist die Zahl ohne x.']]},
+        {pre:'y-Achsenabschnitt: '+K('p(0)='),ans:7,tol:.001,traps:[[0,'Bei x = 0 bleibt die Zahl ohne x übrig, also 7.'],[4,'4 steht vor x. Bei x = 0 fällt dieser Summand weg.'],[-2,'−2 steht vor x⁵. Bei x = 0 fällt dieser Summand weg.']]}],
+  after:`Grad 5, führender Koeffizient −2, y-Achsenabschnitt ${K('(0\\mid 7)')}. Geordnet: ${K('p(x)=-2x^5+0{,}5x^3+4x+7')}.`,
+  einfach:{text:`${OP('Bestimme')} bei ${K('p(x)=4x-2x^5+0{,}5x^3+7')} die größte Hochzahl (Grad), die Zahl davor (führender Koeffizient) und die Zahl ohne x (y-Achsenabschnitt). Ordne den Term zuerst nach Hochzahlen.`},
+  profi:{text:`${OP('Bestimme')} für ${K('p(x)=4x-2x^5+0{,}5x^3+7')} den Grad ${K('n')}, den führenden Koeffizienten ${K('a_n')} und den y-Achsenabschnitt ${K('a_0=p(0)')}.`},
+  hints:['Ordne den Term nach Hochzahlen, die größte zuerst.','Die Hochzahlen sind 1, 5, 3 und 0. Vor der größten steht −2.','Setze x = 0 ein. Übrig bleibt nur die Zahl ohne x.'],
+  twin:{type:'calc',title:'Zwilling: ein anderer Term',text:`${OP('Bestimme')} Grad, führenden Koeffizienten und y-Achsenabschnitt von ${K('q(x)=6x+3x^4-2x^2-9')}.`,
+   rows:[{pre:'Grad:',ans:4,tol:.001,traps:[[1,'Es zählt die höchste Hochzahl, nicht die erste.']]},{pre:'führender Koeffizient:',ans:3,tol:.001,traps:[[6,'6 steht vor dem ersten Summanden, nicht vor x⁴.']]},{pre:K('q(0)='),ans:-9,tol:.001,traps:[[9,'Vorzeichen: Die Zahl ohne x ist −9.']]}],
+   after:'Grad 4, führender Koeffizient 3, y-Achsenabschnitt (0 | −9).'}},
+ {type:'calc',bonus:1,verschoben:1,title:'Ein Punkt des Graphen',text:`Für den Graphen von ${K('r(x)=0{,}5x^3-3x+2')} braucht Jonas einen Punkt an der Stelle −2. ${OP('Berechne')} zuerst ${K('r(-2)')}. ${OP('Gib')} dann den Punkt an.`,
+  rows:[{pre:K('r(-2)=0{,}5\\cdot(-2)^3-3\\cdot(-2)+2='),ans:4,tol:.001,traps:[[12,'Vorzeichen: (−2)³ = −8, also 0,5 · (−8) = −4.'],[-8,'Minus mal Minus: −3 · (−2) = +6.'],[2,'Die Zahl 2 ohne x fehlt am Ende.'],[0,'Das ist r(2). Setze −2 ein, nicht 2.']]},
+        {pre:'Punkt: '+K('(-2\\mid'),u:K(')'),ans:4,tol:.001,traps:[[-2,'Im Punkt steht zuerst die Stelle −2. Hier gehört der Wert hin.']]}],
+  after:`${K('r(-2)=-4+6+2=4')}, also liegt der Punkt ${K('(-2\\mid 4)')} auf dem Graphen.`,
+  einfach:{text:`${OP('Berechne')} ${K('r(-2)')} für ${K('r(x)=0{,}5x^3-3x+2')}. Setze −2 in Klammern ein und rechne zuerst die Potenz. ${OP('Gib')} dann den Punkt an.`},
+  hints:['Setze −2 für jedes x ein, immer in Klammern.','(−2)³ = −8 und −3 · (−2) = +6.','Rechne −4 + 6 + 2. Der Punkt heißt (Stelle | Wert).'],
+  twin:{type:'calc',title:'Zwilling: ein anderer Punkt',text:`${OP('Berechne')} ${K('s(-2)')} für ${K('s(x)=0{,}5x^3-x-2')} und gib den Punkt an.`,
+   rows:[{pre:K('s(-2)='),ans:-4,tol:.001,traps:[[4,'Vorzeichen: (−2)³ = −8.'],[0,'Das ist s(2). Setze −2 ein.']]},{pre:'Punkt: '+K('(-2\\mid'),u:K(')'),ans:-4,tol:.001,traps:[[-2,'Hier gehört der Wert hin, nicht die Stelle.']]}],
+   after:'s(−2) = −4 + 2 − 2 = −4, Punkt (−2 | −4).'}}
 ]},
 /* ===== 2 Level 2 ===== */
-{title:'Level 2: Der Punkt auf der Achse',blatt:'1',tag:'Lernabschnitt 1',sub:'y-Achsenabschnitt am Term ablesen',badge:'📍 Achsen-Finder',num:2,hour:H1,short:'Achsenpunkt',
- ichkann:['Ich kann am Term ablesen, wo der Graph die senkrechte Achse trifft.','Ich kann einem Graphen den passenden Term zuordnen, indem ich auf diesen Punkt schaue.'],
- ik:[1,1],
- halt:{frage:'Jonas sagt: „Wenn ich den Grad und den y-Achsenabschnitt kenne, kenne ich den ganzen Graphen.“ Stimmt das?',
-   impulse:['Zeichnet zwei verschiedene Graphen mit Grad 2, die beide durch (0 | 1) gehen.','Was fehlt noch, um zu sagen, wohin der Graph ganz rechts zeigt?','Welche Karten von Mia haben wir noch nicht benutzt?'],
-   starters:['Ich glaube,','Das stimmt nicht immer, weil','Zusätzlich bräuchte man'],
-   wb:{w:['grad','yab','fuehr'],s:['Zwei Graphen mit gleichem … können …','Es fehlt noch …']},
-   bonus:{type:'mcq',title:'Bonus: Nur eine Zahl',q:`Ist ${K('f(x)=7')} eine ganzrationale Funktion?`,o:[
-     {t:'Ja, mit Grad 0, denn 7 = 7 · x⁰.',ok:1,fb:'Genau. Der Graph ist eine waagerechte Gerade durch (0 | 7).'},
-     {t:'Nein, denn im Term kommt kein x vor.',fb:'Die Zahl 7 zählt als 7 · x⁰. Die Hochzahl 0 ist erlaubt.'},
-     {t:'Ja, mit Grad 1, denn 7 = 7 · x¹.',fb:'7 · x¹ wäre 7x. Hier steht nur die Zahl 7, also x⁰.'},
-     {t:'Nein, denn der Grad wäre dann 7.',fb:'Der Grad ist eine Hochzahl, keine Zahl davor.'}],
-     hints:['Welche Hochzahl hat eine Zahl ohne x?','x⁰ = 1.','7 = 7 · x⁰.']}},
+{title:'Level 2: Enden und Spiegelbild',blatt:'1',tag:'Lernabschnitt 1',sub:'Verhalten im Unendlichen und Symmetrie',badge:'🔭 Graphen-Seher',num:2,hour:H1,short:'Enden',
+ ichkann:['Ich kann an der höchsten Hochzahl und ihrem Vorzeichen sagen, ob der Graph ganz links und ganz rechts nach oben oder nach unten zeigt.','Ich kann an den Hochzahlen erkennen, ob der Graph gespiegelt ist, und das mit −x nachweisen.'],
+ ik:[3,2],
  steps:[
- {type:'info',html:()=>person(`<p>Mias erste Karte: <b>Wo trifft der Graph die senkrechte Achse?</b> Diesen Punkt nennt man den ${T('yab')}. Probier aus, welcher Teil des Terms ihn festlegt.</p>`)+
-   `<div class="task"><b>Ziel dieses Levels:</b> Du liest den y-Achsenabschnitt direkt am Term ab und ordnest damit Graphen zu.</div>`},
- {type:'sim',title:'Die Zahl ohne x',text:`${OP('Stelle')} die Zahl ohne x im Term ${K('0{,}5x^3-2x+\\dots')} so ein, dass der Graph durch den orangen Ring bei ${K('(0\\mid 2)')} geht.`,
-  run:simAchse,solution:'Zahl ohne x auf 2 stellen. Bei x = 0 fallen alle Summanden mit x weg, also f(0) = 2.',
-  einfach:{text:`${OP('Stelle')} am Regler die Zahl ohne x so ein, dass die lila Kurve durch den orangen Ring auf der senkrechten Achse geht.`},
-  hints:['Schau, wo die Kurve die senkrechte Achse trifft, während du den Regler bewegst.','Der Ring liegt bei y = 2.','Stell die Zahl ohne x auf 2.']},
- {type:'decide',wechsel:'Graph → Formel',title:'Drei Graphen, drei Terme',text:`${OP('Ordne')} jedem Graphen den passenden Term zu. Schau dafür auf den ${T('yab')}.`,
-  wb:{w:['yab'],s:['Der Graph trifft die senkrechte Achse bei …, also …']},
-  actions:[K('-x^3+4x'),K('x^4-3x^2+2'),K('0{,}5x^3-2x-1')],
-  cards:[{title:'Graph 1',fig:GR_FIG(x=>x**4-3*x**2+2),ans:1,fb:['Bei '+K('-x^3+4x')+' wäre der Punkt (0 | 0). Graph 1 trifft die Achse bei 2.','','Bei '+K('0{,}5x^3-2x-1')+' wäre der Punkt (0 | −1). Graph 1 trifft die Achse bei 2.'],okfb:'Graph 1 trifft die senkrechte Achse bei 2: '+K('x^4-3x^2+2')+'.'},
-         {title:'Graph 2',fig:GR_FIG(x=>0.5*x**3-2*x-1),ans:2,fb:['Bei '+K('-x^3+4x')+' ginge der Graph durch (0 | 0). Graph 2 trifft die Achse bei −1.','Bei '+K('x^4-3x^2+2')+' wäre der Punkt (0 | 2). Graph 2 trifft die Achse bei −1.',''],okfb:'Graph 2 trifft die senkrechte Achse bei −1: '+K('0{,}5x^3-2x-1')+'.'},
-         {title:'Graph 3',fig:GR_FIG(GR_F),ans:0,fb:['','Bei '+K('x^4-3x^2+2')+' wäre der Punkt (0 | 2). Graph 3 geht durch den Nullpunkt.','Bei '+K('0{,}5x^3-2x-1')+' wäre der Punkt (0 | −1). Graph 3 geht durch den Nullpunkt.'],okfb:'Graph 3 geht durch (0 | 0): '+K('-x^3+4x')+' hat keine Zahl ohne x.'}],
-  einfach:{text:`${OP('Ordne')} jedem Graphen den passenden Term zu. Schau, wo der Graph die senkrechte Achse trifft, und suche im Term die Zahl ohne x.`},
-  hints:['Lies bei jedem Graphen ab, wo er die senkrechte Achse trifft.','Suche in jedem Term die Zahl ohne x.',K('-x^3+4x')+' hat keine Zahl ohne x, also trifft der Graph die Achse bei 0.']}
-]},
-/* ===== 3 Gegner 1 ===== */
-{title:'Gegner 1: Der Term-Check',tag:'Aufgabenblock 1',sub:'Bauplan und y-Achsenabschnitt verteidigen',badge:'🛡️ Term-Prüfer',hour:H1,short:'Term-Check',rankUp:'Junior-Analyst',
- boss:{name:'Herr Petrov',role:'Leitung Analyseabteilung: „Ein falscher Steckbrief, und das ganze Team rechnet falsch!“',ava:'🧐',bar:'Skepsis',win:'Herr Petrov ist überzeugt!'},
- steps:[
- {type:'info',html:()=>person(`<p>Bevor ein Steckbrief an die Abteilungen geht, prüfe ich ihn. Drei Aufgaben. Überzeugt mich!</p>`,GR_BOSS1)+
-   `<div class="merke"><b>So funktioniert ein Gegner:</b> Jede gelöste Aufgabe senkt seine Skepsis. Beim ersten Versuch gibt es bis zu 15 ⭐ pro Aufgabe, nach Fehlern weniger. Hilfen sind immer frei und kosten keine Sterne, auch der 🔁 Rückblick auf die passende Level-Aufgabe. Im Shop gibt es für deine Sterne Quiz-Joker (50:50 für 10 ⭐, +15 s für 5 ⭐) und Knobel-Aufgaben (15 ⭐).</div>`},
- {type:'calc',blatt:'G1',title:'Steckbrief für den Einkauf',text:`Petrov: „Der Einkauf nutzt ${K('u(x)=3-x^2+0{,}25x^4-2x')}.“ ${OP('Bestimme')} den Grad, den führenden Koeffizienten und den y-Achsenabschnitt.`,
-  rows:[{pre:'Grad:',ans:4,tol:.001,traps:[[2,'x² ist nicht die höchste Potenz. Es gibt noch x⁴.'],[0,'0 ist die Hochzahl der Zahl 3. Gesucht ist die höchste.'],[1,'1 ist die Hochzahl von 2x. Gesucht ist die höchste.']]},
-        {pre:'führender Koeffizient:',ans:0.25,tol:.001,d:2,traps:[[3,'3 steht vorne, hat aber kein x. Gesucht ist die Zahl vor x⁴.'],[-1,'−1 steht vor x². Gesucht ist die Zahl vor x⁴.'],[4,'4 ist die Hochzahl, nicht die Zahl davor.']]},
-        {pre:'y-Achsenabschnitt: '+K('u(0)='),ans:3,tol:.001,traps:[[0,'Bei x = 0 bleibt die Zahl ohne x übrig, also 3.'],[0.25,'0,25 steht vor x⁴. Bei x = 0 fällt dieser Summand weg.'],[-2,'−2 steht vor x. Bei x = 0 fällt dieser Summand weg.']]}],
-  after:`Grad 4, führender Koeffizient 0,25, y-Achsenabschnitt ${K('(0\\mid 3)')}. Geordnet: ${K('u(x)=0{,}25x^4-x^2-2x+3')}.`,
-  einfach:{text:`${OP('Bestimme')} bei ${K('u(x)=3-x^2+0{,}25x^4-2x')} die größte Hochzahl, die Zahl davor und die Zahl ohne x. Ordne den Term zuerst nach Hochzahlen.`},
-  hints:['Ordne den Term nach Hochzahlen: 4, 2, 1, 0.','Vor x⁴ steht 0,25.','Bei x = 0 bleibt nur die Zahl ohne x übrig.'],
-  twin:{type:'calc',title:'Zwilling: ein anderer Steckbrief',text:`${OP('Bestimme')} Grad, führenden Koeffizienten und y-Achsenabschnitt von ${K('v(x)=-4x+2x^3-6+x^2')}.`,
-   rows:[{pre:'Grad:',ans:3,tol:.001,traps:[[1,'Es zählt die höchste Hochzahl.']]},{pre:'führender Koeffizient:',ans:2,tol:.001,traps:[[-4,'−4 steht vor x, nicht vor x³.']]},{pre:K('v(0)='),ans:-6,tol:.001,traps:[[6,'Vorzeichen: Die Zahl ohne x ist −6.']]}],
-   after:'Grad 3, führender Koeffizient 2, y-Achsenabschnitt (0 | −6).'},
-  recap:[1,3]},
- {type:'decide',title:'Drei Terme für das Fact Sheet',text:`Petrov: „Nur ganzrationale Terme kommen auf das Fact Sheet.“ ${OP('Entscheide')} für jeden Term.`,
-  actions:['ganzrational','nicht ganzrational'],
-  cards:[{title:K('r(x)=5x^2-\\dfrac{3}{x^2}'),ans:1,fb:[K('\\frac{3}{x^2}=3x^{-2}')+'. Die Hochzahl −2 ist nicht erlaubt.',''],okfb:'Die Hochzahl −2 ist keine natürliche Zahl.'},
-         {title:K('s(x)=\\dfrac{x^3+2x}{4}'),ans:0,fb:['','Hier steht nur eine Zahl im Nenner: '+K('s(x)=0{,}25x^3+0{,}5x')+'. Das ist ganzrational.'],okfb:'Geteilt durch 4 heißt mal 0,25: '+K('0{,}25x^3+0{,}5x')+'.'},
-         {title:K('t(x)=2x-0{,}5x^3+\\sqrt{5}'),ans:0,fb:['',K('\\sqrt{5}')+' ist nur eine Zahl ohne x. Alle Hochzahlen von x sind natürlich.'],okfb:K('\\sqrt{5}')+' ist eine Zahl, keine Wurzel aus x.'}],
-  hints:['Entscheidend ist, wo das x steht: im Nenner oder unter einer Wurzel?','Eine Zahl im Nenner oder unter der Wurzel ist erlaubt.','Nur r hat x im Nenner.'],recap:[1,1]},
- {type:'mcq',title:'Der Graph aus dem Vertrieb',text:'Ein Graph aus dem Vertrieb trifft die senkrechte Achse im Punkt (0 | −2).',
-  q:'Petrov: „Welcher Term kann zu diesem Graphen gehören?“',o:[
-   {t:K('x^3+3x-2'),ok:1,fb:'Genau: Bei x = 0 bleibt −2 übrig.'},
-   {t:K('x^3-2x'),fb:'Die −2 steht vor x. Bei x = 0 ist der Wert 0.'},
-   {t:K('-2x^4+x+1'),fb:'Die −2 ist der führende Koeffizient. Bei x = 0 bleibt 1.'},
-   {t:K('2x^2-x'),fb:'Hier gibt es keine Zahl ohne x. Bei x = 0 ist der Wert 0.'}],
-  hints:['Setze in Gedanken x = 0 ein.','Welche Zahl bleibt dann übrig?','Gesucht ist ein Term mit der Zahl −2 ohne x.'],recap:[2,2]},
- {type:'mcq',bonus:1,art:'gegenfrage',title:'Gegenfrage: Ein Summand mehr',text:`Der Einkauf ergänzt ${K('u(x)=3-x^2+0{,}25x^4-2x')} um den Summanden ${K('3x^5')}.`,
-  q:'Was ändert sich am Steckbrief?',o:[
-   {t:'Grad 5, führender Koeffizient 3, Achsenpunkt bleibt 3',ok:1,fb:'Genau. Die neue höchste Potenz ist 3x⁵. Die Zahl ohne x bleibt 3.'},
-   {t:'Grad 5, führender Koeffizient 3, Achsenpunkt wird 6',fb:'3x⁵ hat ein x. Bei x = 0 fällt der Summand weg, der Punkt bleibt bei 3.'},
-   {t:'Grad bleibt 4, weil 3x⁵ hinten angehängt wird',fb:'Die Reihenfolge zählt nicht. Die höchste Hochzahl ist jetzt 5.'},
-   {t:'Grad 9, weil man die Hochzahlen 4 und 5 addiert',fb:'Hochzahlen werden nicht addiert. Es zählt die höchste.'}],
-  hints:['Welche Hochzahl ist jetzt die höchste?','Welche Zahl steht davor?','Ändert sich die Zahl ohne x?']},
- {type:'fehlersuche',bonus:1,art:'fehlersuche',title:'Tims Steckbrief',wer:'Tim',text:`Tim schreibt den Steckbrief für ${K('q(x)=2x+x^3-4')}. ${OP('Finde')} den Fehler.`,
-  zeilen:['Der erste Summand ist '+K('2x')+'.','Also ist der Grad 1 und der führende Koeffizient 2.','Die Zahl ohne x ist −4.','Also trifft der Graph die senkrechte Achse bei '+K('(0\\mid -4)')+'.'],
-  falsch:1,warum:'Der Grad ist die höchste Hochzahl, egal an welcher Stelle sie steht. Bei q ist das x³, also Grad 3 und führender Koeffizient 1.',
-  fb:{0:'Das stimmt: 2x steht vorne.',2:'Das stimmt: −4 ist die Zahl ohne x.',3:'Das stimmt: q(0) = −4.'},
-  korr:{q:'Wie lautet die richtige Zeile 2?',o:[
-   {t:'Grad 3, führender Koeffizient 1',ok:1,fb:'Genau: Vor x³ steht unsichtbar die 1.'},
-   {t:'Grad 3, führender Koeffizient 2',fb:'Die 2 steht vor x. Vor x³ steht die 1.'},
-   {t:'Grad 1, führender Koeffizient 1',fb:'Die höchste Hochzahl ist 3, nicht 1.'},
-   {t:'Grad 4, führender Koeffizient −4',fb:'−4 ist die Zahl ohne x. Die höchste Hochzahl ist 3.'}]},
-  hints:['Prüfe jede Zeile einzeln.','Wo steht die höchste Hochzahl?','Vor x³ steht keine Zahl. Welche Zahl ist dann gemeint?']}
-]},
-/* ===== 4 Level 3 ===== */
-{title:'Level 3: Spiegelbild am Term',blatt:'2',tag:'Lernabschnitt 2',sub:'Achsensymmetrie und Punktsymmetrie',badge:'🪞 Spiegel-Profi',num:3,hour:H1,short:'Spiegelbild',
- ichkann:['Ich kann an den Hochzahlen eines Terms erkennen, ob der Graph an der senkrechten Achse gespiegelt ist.','Ich kann an den Hochzahlen erkennen, ob der Graph bei einer halben Drehung um den Nullpunkt gleich bleibt.'],
- ik:[2,2],
- steps:[
- {type:'sim',title:'Werte bei x und −x',text:`Mias zweite Karte: <b>Ist der Graph gespiegelt?</b> ${OP('Vergleiche')} für jeden der drei Graphen die Werte an einer Stelle und an ihrer Gegenzahl. ${OP('Entscheide')} dann, was du siehst.`,
-  run:simSpiegel,solution:'g: gleiche Werte, Spiegelbild an der senkrechten Achse. f: umgekehrte Vorzeichen, halbe Drehung. k: keins von beiden. g hat nur gerade, f nur ungerade, k gemischte Hochzahlen.',
-  einfach:{text:`${OP('Vergleiche')} die beiden Werte bei x und −x. Sind sie gleich? Haben sie umgekehrte Vorzeichen? Oder keins von beiden? Prüfe so alle drei Graphen.`},
-  hints:['Verschiebe die Stelle und schau, ob die beiden Werte immer gleich sind.','Umgekehrte Vorzeichen heißt: 3 und −3.','g: gleiche Werte, f: umgekehrte Vorzeichen, k: keins von beiden.']},
- {type:'info',html:()=>person(`<p>Das habt ihr entdeckt: Die Hochzahlen verraten das Spiegelbild.</p>`)+
-   `<div class="merke"><ul style="margin:0"><li>Nur gerade Hochzahlen: Der Graph ist an der y-Achse gespiegelt. Das heißt ${T('achs')}, es gilt ${K('f(-x)=f(x)')}.</li><li>Nur ungerade Hochzahlen: Nach einer halben Drehung um den Ursprung sieht er gleich aus. Das heißt ${T('punkt')}, es gilt ${K('f(-x)=-f(x)')}.</li><li>Gemischte Hochzahlen: keine der beiden. Die Zahl ohne x zählt als ${K('x^0')}, also gerade.</li></ul></div>`,
-  einfach:{html:()=>person(`<p>Die Hochzahlen verraten das Spiegelbild.</p>`)+
-   `<div class="merke"><ul style="margin:0"><li>Nur gerade Hochzahlen: ${T('achs')}. Werte bei x und −x sind gleich.</li><li>Nur ungerade Hochzahlen: ${T('punkt')}. Werte bei x und −x haben umgekehrte Vorzeichen.</li><li>Gemischt: keins von beiden. Eine Zahl ohne x zählt als gerade.</li></ul></div>`}},
- {type:'beispiel',title:'So prüft Mia mit Zahlen',wer:'Mia Keller (Analystin)',text:`Mia prüft ${K('g(x)=x^4-2x^2')} an den Stellen 2 und −2.`,
-  zeilen:[K('g(x)=x^4-2x^2'),K('g(2)=16-8=8'),K('g(-2)=(-2)^4-2\\cdot(-2)^2=')+' ___ '+K('-8=8'),'Gleiche Werte bei 2 und −2, passend zur Achsensymmetrie.'],
-  luecke:{zeile:2,o:[{t:K('16'),ok:1,fb:'Richtig: (−2)⁴ = 16, bei gerader Hochzahl verschwindet das Minus.'},{t:K('-16'),fb:'Vier Faktoren −2: Minus mal Minus ergibt Plus, zweimal. Das Ergebnis ist positiv.'},{t:K('-8'),fb:'−8 wäre (−2)³. Hier steht die Hochzahl 4.'},{t:K('8'),fb:'8 wäre 2 · 4. Gesucht ist die Potenz (−2)⁴ = 16.'}]},
-  okfb:'Mit so einer Probe prüfst du die Symmetrie mit Zahlen.',
-  hints:['Zeile 3 rechnet (−2)⁴ aus.','(−2)⁴ = (−2) · (−2) · (−2) · (−2).','Bei gerader Hochzahl wird das Ergebnis positiv.']},
- {type:'decide',title:'Terme nach Spiegelbild sortieren',text:`${OP('Entscheide')} für jeden Term, welche Symmetrie sein Graph hat.`,
-  wb:{w:['achs','punkt'],s:['Der Term hat nur … Hochzahlen, also …','Die Zahl ohne x zählt als …']},
-  actions:['achsensymmetrisch zur y-Achse','punktsymmetrisch zum Ursprung','keine der beiden'],
-  cards:[{title:K('p(x)=2x^4-x^2+5'),ans:0,fb:['','Die Hochzahlen 4, 2 und 0 sind alle gerade. Die 5 zählt als 5 · x⁰.','Die 5 zählt als 5 · x⁰, also gerade. Dann sind alle Hochzahlen gerade.'],okfb:'Hochzahlen 4, 2 und 0: achsensymmetrisch.'},
-         {title:K('q(x)=-x^5+3x^3-x'),ans:1,fb:['Die Hochzahlen 5, 3 und 1 sind ungerade. Das passt zur halben Drehung.','','Alle Hochzahlen sind ungerade. Das ist Punktsymmetrie.'],okfb:'Hochzahlen 5, 3 und 1: punktsymmetrisch.'},
-         {title:K('r(x)=x^3+x^2'),ans:2,fb:['Es gibt die ungerade Hochzahl 3. Dann ist der Graph nicht an der y-Achse gespiegelt.','Die höchste Hochzahl ist ungerade, aber x² hat eine gerade. Alle müssen ungerade sein.',''],okfb:'Hochzahlen 3 und 2 gemischt: keine Symmetrie.'},
-         {title:K('s(x)=x^3-3x+2'),ans:2,fb:['3 und 1 sind ungerade. Dann ist der Graph nicht an der y-Achse gespiegelt.','Die 2 zählt als 2 · x⁰ mit gerader Hochzahl. Also gemischt.',''],okfb:'Die 2 zählt als 2 · x⁰. Hochzahlen 3, 1 und 0: keine Symmetrie.'}],
-  profi:{text:`${OP('Entscheide')} anhand der Exponenten, ob ${K('f(-x)=f(x)')}, ${K('f(-x)=-f(x)')} oder keins von beiden gilt.`},
-  hints:['Schreibe zu jedem Term alle Hochzahlen auf, auch die 0 bei einer Zahl ohne x.','Nur gerade: achsensymmetrisch. Nur ungerade: punktsymmetrisch.','r und s haben gemischte Hochzahlen.']}
-]},
-/* ===== 5 Level 4 ===== */
-{title:'Level 4: Ganz links und ganz rechts',blatt:'2',tag:'Lernabschnitt 2',sub:'Verhalten im Unendlichen',badge:'🔭 Enden-Seher',num:4,hour:H1,short:'Enden',
- ichkann:['Ich kann an der höchsten Hochzahl und ihrem Vorzeichen sagen, ob der Graph ganz links und ganz rechts nach oben oder nach unten zeigt.','Ich kann zu einem Term eine grobe Skizze zeichnen, deren Enden in die richtige Richtung zeigen.'],
- ik:[3,3],
- steps:[
- {type:'sim',title:'Herauszoomen',text:`Mias dritte Karte: <b>Wohin zeigen die Enden?</b> ${OP('Stelle')} ein immer größeres Fenster ein, bis x mindestens von −10 bis 10 geht. Vergleiche die Kurve von ${K('f(x)=-x^3+4x')} mit der von ${K('-x^3')} allein.`,
-  run:simZoom,solution:'Ab einem Fenster bis x = 10 liegen beide Kurven fast aufeinander. Für große x bestimmt der Summand mit der höchsten Hochzahl den Verlauf.',
-  einfach:{text:`${OP('Stelle')} mit dem Regler ein großes Fenster ein (bis x = 10). Schau, ob die lila und die orange Kurve von weitem gleich aussehen.`},
-  hints:['Schieb den Regler nach rechts.','Bei x von −10 bis 10 liegen die Kurven fast aufeinander.','Vergleiche die Werte bei x = 10: −960 und −1000.']},
- {type:'info',html:()=>person(`<p>Von weitem zählt nur der Summand mit der höchsten Hochzahl. Wohin der Graph ganz links und ganz rechts zeigt, heißt ${T('unendl')}. Es hängt nur vom Grad und vom Vorzeichen des führenden Koeffizienten ab:</p>`)+GR_ENDTAB()+
-   `<div class="merke">Gerader Grad: beide Enden in dieselbe Richtung. Ungerader Grad: entgegengesetzt. Ist ${K('a_n')} positiv, liegt das rechte Ende oben.</div>`,
-  profi:{html:()=>person(`<p>Für ${K('|x|\\to\\infty')} dominiert ${K('a_n x^n')}. Das ${T('unendl')} hängt nur von der Parität von ${K('n')} und vom Vorzeichen von ${K('a_n')} ab:</p>`)+GR_ENDTAB()}},
+ {type:'info',html:()=>person(`<p>Mias zweite Karte: <b>Wohin zeigen die Enden?</b> Für sehr große x zählt nur der Summand mit der höchsten Hochzahl. Bei ${K('f(x)=-x^3+4x')} ist ${K('f(10)=-960')}. Der Summand ${K('-x^3')} allein gibt schon −1000.</p>`)+
+   `<div class="merke"><b>Merke: Die Enden</b><br>Wohin der Graph ganz links und ganz rechts zeigt, heißt ${T('unendl')}. Es hängt nur vom Grad und vom Vorzeichen des führenden Koeffizienten ab. Gerader Grad: beide Enden in dieselbe Richtung. Ungerader Grad: Die Enden zeigen in verschiedene Richtungen. Ist ${K('a_n')} positiv, liegt das rechte Ende oben.${GR_ENDTAB()}</div>`},
  {type:'decide',wechsel:'Formel → Graph',title:'Vier Terme, vier Verläufe',text:`${OP('Ordne')} jedem Term zu, wohin die Enden seines Graphen zeigen.`,
   wb:{w:['grad','fuehr','unendl'],s:['Der Grad ist …, also zeigen die Enden …','Weil der führende Koeffizient … ist, …']},
   actions:['links oben, rechts oben','links unten, rechts unten','links unten, rechts oben','links oben, rechts unten'],
   cards:[{title:K('f(x)=-x^3+4x'),ans:3,fb:['Grad 3 ist ungerade, die Enden zeigen in verschiedene Richtungen.','Grad 3 ist ungerade, die Enden zeigen in verschiedene Richtungen.','Vorzeichen! Vor x³ steht −1, also liegt das rechte Ende unten.',''],okfb:'Ungerader Grad, negativer Koeffizient: von links oben nach rechts unten.'},
          {title:K('g(x)=-2x^4+x'),ans:1,fb:['Vor x⁴ steht −2. Bei negativem Koeffizienten zeigen die Enden nach unten.','','Grad 4 ist gerade, beide Enden zeigen in dieselbe Richtung.','Grad 4 ist gerade, beide Enden zeigen in dieselbe Richtung.'],okfb:'Gerader Grad, negativer Koeffizient: beide Enden unten.'},
          {title:K('h(x)=0{,}5x^5-3x^2'),ans:2,fb:['Grad 5 ist ungerade, die Enden zeigen in verschiedene Richtungen.','Grad 5 ist ungerade, die Enden zeigen in verschiedene Richtungen.','','Vor x⁵ steht 0,5, also positiv. Dann liegt das rechte Ende oben.'],okfb:'Ungerader Grad, positiver Koeffizient: von links unten nach rechts oben.'},
-         {title:K('k(x)=5x^3+0{,}1x^4'),ans:0,fb:['','Vor x⁴ steht 0,1, also positiv. Dann zeigen beide Enden nach oben.','Der erste Summand 5x³ ist nicht entscheidend. Die höchste Hochzahl ist 4.','Der erste Summand 5x³ ist nicht entscheidend. Die höchste Hochzahl ist 4.'],okfb:'Die höchste Potenz ist 0,1x⁴: beide Enden oben.'}],
+         {title:K('k(x)=5x^3+0{,}1x^4'),ans:0,fb:['','Vor x⁴ steht 0,1, also positiv. Dann zeigen beide Enden nach oben.','Der erste Summand 5x³ entscheidet nicht. Die höchste Hochzahl ist 4.','Der erste Summand 5x³ entscheidet nicht. Die höchste Hochzahl ist 4.'],okfb:'Die höchste Potenz ist 0,1x⁴: beide Enden oben.'}],
   einfach:{text:`${OP('Ordne')} jedem Term zu, wohin die Enden zeigen. Suche zuerst die größte Hochzahl und die Zahl davor.`},
-  hints:['Suche bei jedem Term die höchste Hochzahl und die Zahl davor.','Gerade Hochzahl: beide Enden gleich. Ungerade: verschieden.','Positive Zahl davor: rechtes Ende oben. Negative: rechtes Ende unten.']}
+  profi:{text:`${OP('Ordne')} jedem Term das Verhalten für ${K('x\\to-\\infty')} und ${K('x\\to+\\infty')} zu. Entscheidend sind die Parität von ${K('n')} und das Vorzeichen von ${K('a_n')}.`},
+  hints:['Suche bei jedem Term die höchste Hochzahl und die Zahl davor.','Gerade Hochzahl: beide Enden gleich. Ungerade: verschieden.','Positive Zahl davor: rechtes Ende oben. Negative: rechtes Ende unten.']},
+ {type:'info',html:()=>person(`<p>Mias dritte Karte: <b>Ist der Graph gespiegelt?</b> Das verraten die Hochzahlen. Prüfen kannst du es, indem du −x einsetzt.</p>`)+
+   `<div class="merke"><b>Merke: Das Spiegelbild</b><ul style="margin:0"><li>Nur gerade Hochzahlen: Der Graph ist an der y-Achse gespiegelt. Das heißt ${T('achs')}, es gilt ${K('f(-x)=f(x)')}.</li><li>Nur ungerade Hochzahlen: Nach einer halben Drehung um den Ursprung sieht er gleich aus. Das heißt ${T('punkt')}, es gilt ${K('f(-x)=-f(x)')}.</li><li>Gemischte Hochzahlen: keine der beiden. Die Zahl ohne x zählt als ${K('a_0\\cdot x^0')}, also mit gerader Hochzahl.</li><li>Nachweis: −x einsetzen und vereinfachen. ${K('(-x)^2=x^2')}, ${K('(-x)^4=x^4')}, aber ${K('(-x)^3=-x^3')}.</li></ul></div>`},
+ {type:'beispiel',title:'So weist Mia das Spiegelbild nach',wer:'Mia Keller (Analystin)',text:`Mia setzt in ${K('g(x)=x^4-2x^2')} für x den Wert −x ein.`,
+  zeilen:[K('g(-x)=(-x)^4-2\\cdot(-x)^2'),K('g(-x)=')+' ___',K('g(-x)=g(x)')+', also ist der Graph achsensymmetrisch zur y-Achse.'],
+  luecke:{zeile:1,o:[{t:K('x^4-2x^2'),ok:1,fb:'Richtig: Bei geraden Hochzahlen verschwindet das Minus.'},{t:K('-x^4+2x^2'),fb:'(−x)⁴ = x⁴: Vier Minuszeichen ergeben Plus. Bei gerader Hochzahl verschwindet das Minus.'},{t:K('x^4+2x^2'),fb:'(−x)² = x². Das Minus vor der 2 bleibt also stehen.'},{t:K('-x^4-2x^2'),fb:'Bei gerader Hochzahl wird (−x) zu x. Vor x⁴ steht kein Minus.'}]},
+  okfb:'So weist du mit −x nach, ob ein Graph gespiegelt ist.',
+  hints:['Zeile 2 vereinfacht die Potenzen aus Zeile 1.','(−x)⁴ = x⁴ und (−x)² = x².','Setze das in Zeile 1 ein: x⁴ − 2 · x².']}
 ]},
-/* ===== 6 Partneraufgabe ===== */
-{title:'Partneraufgabe: Der Steckbrief',blatt:'2',tag:'Lernabschnitt 2 · zu zweit oder zu dritt',sub:'Symmetrie prüfen und die passende Skizze finden',badge:'🤝 Teamplayer',hour:H2,short:'Steckbrief',
- ichkann:['Ich kann mit meinem Team mit Zahlen prüfen, ob ein Graph an der senkrechten Achse gespiegelt ist.','Ich kann im Team aus Hochzahl, Vorzeichen und Schnittpunkt die passende Skizze auswählen.'],
- ik:[2,3],
- partner:{rollen:{A:{name:'Termdaten',text:'Du hast den Term und den ersten Teil des Steckbriefs.'},B:{name:'Analyse-Auftrag',text:'Du hast den Auftrag von Jonas und die Formelkarte.'},C:{name:'Qualitätssicherung',text:'Du hast die Kontrollstelle und die Prüfregel.'}},
-   kontrolle:['Wird die Zahl ohne x als Hochzahl 0 gezählt?','Stimmt das Vorzeichen bei Potenzen von −1?','Passen alle drei Teile des Steckbriefs zur Skizze?']},
+/* ===== 3 Partneraufgabe ===== */
+{title:'Partneraufgabe: Der Nachweis für h',blatt:'1',tag:'Lernabschnitt 1 · zu zweit oder zu dritt',sub:'Spiegelbild nachweisen und einen Punkt angeben',badge:'🤝 Teamplayer',hour:H1,short:'Nachweis',
+ ichkann:['Ich kann mit meinem Team mit −x nachweisen, dass ein Graph an der senkrechten Achse gespiegelt ist.','Ich kann im Team einen Punkt des Graphen an einer negativen Stelle angeben.'],
+ ik:[2,1],
+ partner:{rollen:{A:{name:'Termdaten',text:'Du hast den Term aus der Analyseabteilung.'},B:{name:'Analyse-Auftrag',text:'Du hast den Auftrag von Jonas und die Formelkarte.'},C:{name:'Qualitätssicherung',text:'Du hast die Kontrollstelle und die Schreibregel.'}},
+   kontrolle:['Wird jede Potenz von −x richtig vereinfacht?','Steht im Punkt zuerst die Stelle?','Passt das Ergebnis zur Regel für gerade Hochzahlen?']},
  steps:[
- {type:'info',html:()=>person(`<p>Willkommen zurück, ${nm()}! Die Analyseabteilung schickt einen neuen Steckbrief. Den Term hat eine Person, den Auftrag die zweite, die Kontrollstelle die dritte. Das schafft ihr nur <b>gemeinsam</b>.</p>`)+
-   `<div class="merke"><b>So funktioniert die Partneraufgabe:</b> Erst löst jede Person ihren eigenen Teil. Dann zeigt dein Gerät einen <b>Teilcode</b>, den du deinem Team sagst. Mit den Codes aller im Team öffnet sich die gemeinsame Aufgabe (zu zweit übernimmt der Analyse-Auftrag die Karte der Qualitätssicherung mit). Ihr besprecht sie und gebt alle das Ergebnis ein. Pro Aufgabe gibt es bis zu 10 ⭐, am Ende bis zu <b>15 ⭐ Teambonus</b> (−5 je Fehlversuch bei einem gemeinsamen Ergebnis).</div>`},
- {type:'team',title:'Ein Term, drei Karten',text:'Bearbeitet gemeinsam den Auftrag von Jonas zum Term aus der Analyseabteilung.',
+ {type:'info',html:()=>person(`<p>Die Analyseabteilung schickt einen neuen Term. Eine Person hat den Term, die zweite den Auftrag, die dritte die Kontrollstelle. Das schafft ihr nur <b>gemeinsam</b>.</p>`)+
+   `<div class="merke spiel"><b>So funktioniert die Partneraufgabe:</b> Erst löst jede Person ihren eigenen Teil. Dann zeigt dein Gerät einen <b>Teilcode</b>, den du deinem Team sagst. Mit den Codes aller im Team öffnet sich die gemeinsame Aufgabe. Zu zweit übernimmt der Analyse-Auftrag die Karte der Qualitätssicherung mit. Ihr besprecht sie. Dann geben alle das Ergebnis ein. Am Ende gibt es bis zu <b>15 ⭐ Teambonus</b> (−5 je Fehlversuch bei der gemeinsamen Aufgabe).</div>`},
+ {type:'team',title:'Ein Term, drei Karten',text:'Bearbeitet gemeinsam den Auftrag von Jonas zum neuen Term.',
   A:{info:()=>`<p>Dein Term aus der Analyseabteilung:</p>${KD('h(x)=-0{,}5x^4+2x^2+3')}<p class="tip">Den Auftrag kennt nur die Person mit dem Analyse-Auftrag.</p>`,
      teil:{type:'calc',title:'Der Bauplan von h',text:`${OP('Bestimme')} den Grad und den führenden Koeffizienten von h.`,
        rows:[{pre:'Grad:',ans:4,tol:.001,traps:[[2,'x² ist nicht die höchste Potenz.']]},
              {pre:'führender Koeffizient:',ans:-0.5,tol:.001,d:1,traps:[[0.5,'Vorzeichen! Vor x⁴ steht −0,5.'],[2,'2 steht vor x². Gesucht ist die Zahl vor x⁴.']]}]}},
-  B:{info:()=>`<div class="mail"><div class="mh"><b>Nachricht von Jonas</b></div><div class="mb"><p>„Für das Fact Sheet brauche ich zu dem neuen Term zwei Dinge: den Wert, bei dem der Graph die senkrechte Achse trifft, und eine Probe der Spiegelung mit Zahlen an der Kontrollstelle und an ihrer Gegenzahl.“</p></div></div><p>Deine Formelkarte:</p>${KD('h(-x)=h(x)\\ \\text{: Spiegelbild an der y-Achse}')}${KD('h(-x)=-h(x)\\ \\text{: halbe Drehung um den Ursprung}')}<p class="tip">Den Term kennt nur die Person mit den Termdaten.</p>`,
-     teil:{type:'mcq',title:'Der Plan für die Probe',q:'Welche Werte vergleicht ihr für die Probe der Spiegelung?',o:[
-       {t:'den Wert an der Kontrollstelle und an ihrer Gegenzahl',ok:1,fb:'Genau: Die Spiegelung vergleicht x und −x.'},
-       {t:'zwei Werte an beliebigen positiven Stellen',fb:'Bei der Spiegelung gehört zu x die Stelle −x. Zwei positive Stellen passen nicht.'},
-       {t:'nur den Wert an der Stelle 0 des Graphen',fb:'Der Wert bei 0 ist der Schnittpunkt mit der Achse. Für die Probe braucht ihr x und −x.'},
-       {t:'den Wert an der Kontrollstelle mit dem Grad',fb:'Der Grad ist eine Hochzahl, kein Funktionswert. Vergleicht x und −x.'}]}},
-  C:{info:()=>`<div class="merke"><b>Kontrollstelle:</b> ${K('x=1')}, dazu ihre Gegenzahl.<br><b>Prüfregel:</b> Die Zahl ohne x zählt als Summand mit der Hochzahl 0.</div><p class="tip">Den Term kennt nur die Person mit den Termdaten, den Auftrag nur der Analyse-Auftrag.</p>`,
-     teil:{type:'mcq',title:'Die Prüfregel',q:'Welche Hochzahl hat in einem Term die Zahl ohne x?',o:[
-       {t:'die Hochzahl 0, also eine gerade',ok:1,fb:'Genau: 3 = 3 · x⁰.'},
-       {t:'die Hochzahl 1, also eine ungerade',fb:'3 · x¹ wäre 3x. Die Zahl ohne x hat die Hochzahl 0.'},
-       {t:'gar keine, sie zählt nicht mit',fb:'Sie zählt mit, und zwar als gerade Hochzahl 0.'},
-       {t:'die höchste Hochzahl des Terms',fb:'Die Zahl ohne x hat immer die Hochzahl 0.'}]}},
-  gemeinsam:{type:'calc',title:'Achsenpunkt und Probe',text:`${OP('Berechne')} gemeinsam, was Jonas braucht: den Wert bei 0 und die Werte an der Kontrollstelle und ihrer Gegenzahl.`,
-    rows:[{pre:K('h(0)='),ans:3,tol:.001,traps:[[0,'Bei x = 0 bleibt die Zahl ohne x übrig, also 3.'],[-0.5,'−0,5 steht vor x⁴. Bei x = 0 fällt der Summand weg.']]},
-          {pre:K('h(1)='),ans:4.5,tol:.001,d:1,traps:[[5.5,'Vorzeichen: −0,5 · 1⁴ = −0,5, nicht +0,5.'],[1.5,'Die 3 ohne x fehlt.']]},
-          {pre:K('h(-1)='),ans:4.5,tol:.001,d:1,traps:[[-4.5,'(−1)⁴ = 1 und (−1)² = 1. Gerade Hochzahlen machen das Minus weg.'],[0.5,'(−1)² = 1, nicht −1. Rechne −0,5 + 2 + 3.'],[5.5,'Vorzeichen: −0,5 · (−1)⁴ = −0,5.']]}],
-    after:`${K('h(0)=3')}, also ${K('(0\\mid 3)')}. ${K('h(1)=h(-1)=4{,}5')}: Die Probe passt zur Achsensymmetrie, denn h hat nur die geraden Hochzahlen 4, 2 und 0.`,
-    einfach:{text:`${OP('Berechne')} gemeinsam mit dem Term von den Termdaten: (1) den Wert bei 0, (2) den Wert bei 1, (3) den Wert bei −1. Die Kontrollstelle steht bei der Qualitätssicherung.`}},
-  hints:['Die Termdaten nennen den Term, der Analyse-Auftrag sagt, was gebraucht wird, die Qualitätssicherung nennt die Kontrollstelle 1.','Setze 0, 1 und −1 in h ein. Rechne erst die Potenz.','h(1) = −0,5 + 2 + 3 und h(−1) = −0,5 · 1 + 2 · 1 + 3.']},
- {type:'team',title:'Die passende Skizze',text:'Jonas hat vier Skizzen gezeichnet. Nur eine passt zum Steckbrief, dessen drei Teile auf euren Karten stehen.',
-  A:{info:()=>`<div class="merke"><b>Steckbrief, Teil 1:</b> Grad 4, führender Koeffizient 1.</div><p class="tip">Teil 2 und 3 haben die anderen.</p>`,
-     teil:{type:'mcq',title:'Die Enden',q:'Wohin zeigen die Enden bei Grad 4 und führendem Koeffizienten 1?',o:[
-       {t:'links oben und rechts oben',ok:1,fb:'Genau: gerader Grad, positiver Koeffizient.'},
-       {t:'links unten und rechts unten',fb:'Der Koeffizient ist positiv, dann zeigen die Enden nach oben.'},
-       {t:'links unten und rechts oben',fb:'Bei geradem Grad zeigen beide Enden in dieselbe Richtung.'},
-       {t:'links oben und rechts unten',fb:'Bei geradem Grad zeigen beide Enden in dieselbe Richtung.'}]}},
-  B:{info:()=>`<div class="merke"><b>Steckbrief, Teil 2:</b> y-Achsenabschnitt −2.</div><p class="tip">Teil 1 und 3 haben die anderen.</p>`,
-     teil:{type:'mcq',title:'Der Punkt auf der Achse',q:'Welcher Punkt gehört zum y-Achsenabschnitt −2?',o:[
-       {t:K('(0\\mid -2)'),ok:1,fb:'Genau: Stelle 0, Wert −2.'},
-       {t:K('(-2\\mid 0)'),fb:'Vertauscht: Im Punkt steht zuerst die Stelle. Auf der senkrechten Achse ist sie 0.'},
-       {t:K('(2\\mid 0)'),fb:'Dieser Punkt liegt auf der waagerechten Achse.'},
-       {t:K('(0\\mid 2)'),fb:'Vorzeichen: Der Wert ist −2.'}]}},
-  C:{info:()=>`<div class="merke"><b>Steckbrief, Teil 3:</b> Kontrollwerte ${K('w(1)=-4')} und ${K('w(-1)=-4')}.</div><p class="tip">Teil 1 und 2 haben die anderen.</p>`,
-     teil:{type:'mcq',title:'Die Kontrollwerte',q:'Was zeigen gleiche Werte bei 1 und −1?',o:[
-       {t:'Sie passen zum Spiegelbild an der y-Achse.',ok:1,fb:'Genau: w(−1) = w(1).'},
-       {t:'Sie passen zur halben Drehung um den Ursprung.',fb:'Dann hätten die Werte umgekehrte Vorzeichen, also −4 und 4.'},
-       {t:'Sie zeigen, dass der Graph eine Gerade ist.',fb:'Gleiche Werte bei 1 und −1 sagen nichts über eine Gerade.'},
-       {t:'Sie zeigen, dass die Enden nach unten zeigen.',fb:'Die Enden hängen vom Grad und vom führenden Koeffizienten ab.'}]}},
-  gemeinsam:{type:'decide',wechsel:'Text → Graph',title:'Welche Skizze passt?',text:`${OP('Entscheide')} gemeinsam für jede Skizze, ob sie zu allen drei Teilen des Steckbriefs passt.`,
-    actions:['passt','passt nicht'],
-    cards:[{title:'Skizze 1',fig:GR_FIG(x=>-(x**4)+3*x**2-2,{ymin:-8,ymax:6}),ans:1,fb:['Schau auf die Enden: Sie zeigen nach unten. Teil 1 verlangt beide Enden oben.',''],okfb:'Die Enden zeigen nach unten. Das widerspricht Teil 1.'},
-           {title:'Skizze 2',fig:GR_FIG(GR_W,{ymin:-8,ymax:6}),ans:0,fb:['','Prüfe alle drei Teile: Enden oben, Achsenpunkt bei −2, Werte bei 1 und −1 gleich. Alles passt.'],okfb:'Enden oben, Punkt (0 | −2), w(1) = w(−1) = −4. Das ist die passende Skizze.'},
-           {title:'Skizze 3',fig:GR_FIG(x=>x**4-3*x**2+2,{ymin:-8,ymax:6}),ans:1,fb:['Schau auf die senkrechte Achse: Der Graph trifft sie bei 2. Teil 2 verlangt −2.',''],okfb:'Der Achsenpunkt liegt bei 2 statt −2. Das widerspricht Teil 2.'},
-           {title:'Skizze 4',fig:GR_FIG(x=>x**4-3*x**2+2*x-2,{ymin:-8,ymax:6}),ans:1,fb:['Lies bei x = 1 und x = −1 ab: etwa −2 und −6. Teil 3 verlangt zweimal −4.',''],okfb:'Die Werte bei 1 und −1 sind −2 und −6. Das widerspricht Teil 3.'}],
-    einfach:{text:`${OP('Entscheide')} gemeinsam für jede Skizze: passt sie zu den Enden (Teil 1), zum Punkt auf der senkrechten Achse (Teil 2) und zu den Werten bei 1 und −1 (Teil 3)?`}},
-  hints:['Jeder Teil des Steckbriefs schließt eine falsche Skizze aus.','Prüft zuerst die Enden, dann den Punkt auf der senkrechten Achse, dann die Werte bei 1 und −1.','Nur Skizze 2 passt zu allen drei Teilen.']}
+  B:{info:()=>`<div class="mail"><div class="mh"><b>Nachricht von Jonas</b></div><div class="mb"><p>„Weist mit h(−x) nach, ob der Graph gespiegelt ist. Gebt dazu einen Kontrollpunkt an der Kontrollstelle an.“</p></div></div><p>Deine Formelkarte:</p>${KD('(-x)^2=x^2,\\quad (-x)^4=x^4,\\quad (-x)^3=-x^3')}${KD('h(-x)=h(x)\\ \\text{: achsensymmetrisch}')}${KD('h(-x)=-h(x)\\ \\text{: punktsymmetrisch}')}<p class="tip">Den Term kennt nur die Person mit den Termdaten.</p>`,
+     teil:{type:'mcq',title:'Die Formelkarte',q:`Ihr findet heraus: ${K('h(-x)=h(x)')}. Was bedeutet das für den Graphen von h?`,o:[
+       {t:'Er ist an der y-Achse gespiegelt.',ok:1,fb:'Genau: gleiche Werte bei x und −x heißt achsensymmetrisch zur y-Achse.'},
+       {t:'Er ist punktsymmetrisch zum Ursprung.',fb:'Dafür müsste h(−x) = −h(x) gelten, also mit Minus davor.'},
+       {t:'Seine beiden Enden zeigen nach oben.',fb:'Die Enden hängen von Grad und führendem Koeffizienten ab, nicht von h(−x).'},
+       {t:'Er geht durch den Ursprung (0 | 0).',fb:'h(−x) = h(x) sagt nichts über den Punkt bei x = 0.'}]}},
+  C:{info:()=>`<p><b>Kontrollstelle:</b> ${K('x=-2')}</p><p><b>Schreibregel fürs Protokoll:</b> Ein Punkt heißt ${K('(\\text{Stelle}\\mid\\text{Wert})')}. Erst die Stelle, dann der Wert.</p><p class="tip">Den Term kennt nur die Person mit den Termdaten, den Auftrag nur der Analyse-Auftrag.</p>`,
+     teil:{type:'mcq',title:'Die Schreibregel',q:'Wie schreibt ihr den Punkt mit der Stelle −2 und dem Wert 5 ins Protokoll?',o:[
+       {t:K('(-2\\mid 5)'),ok:1,fb:'Genau: erst die Stelle −2, dann der Wert 5.'},
+       {t:K('(5\\mid -2)'),fb:'Vertauscht: Im Punkt steht zuerst die Stelle.'},
+       {t:K('(-2\\mid -5)'),fb:'Der Wert ist 5, nicht −5.'},
+       {t:K('(0\\mid 5)'),fb:'Die Stelle ist −2, nicht 0.'}]}},
+  gemeinsam:{type:'calc',title:'Der Nachweis für h',text:`${OP('Vereinfache')} gemeinsam ${K('h(-x)=-0{,}5\\cdot(-x)^4+2\\cdot(-x)^2+3')}. ${OP('Gib')} die Zahlen vor ${K('x^4')} und ${K('x^2')} an. ${OP('Berechne')} dann den Kontrollpunkt.`,
+    rows:[{pre:'Zahl vor '+K('x^4')+' in '+K('h(-x)')+':',ans:-0.5,tol:.001,d:1,traps:[[0.5,'(−x)⁴ = x⁴. Das Minus vor 0,5 bleibt stehen.'],[-2,'−2 ist die Kontrollstelle. Gefragt ist die Zahl vor x⁴.']]},
+          {pre:'Zahl vor '+K('x^2')+' in '+K('h(-x)')+':',ans:2,tol:.001,traps:[[-2,'(−x)² = x². Die 2 bleibt positiv.'],[-0.5,'−0,5 steht vor x⁴. Gefragt ist die Zahl vor x².']]},
+          {pre:'Kontrollpunkt an der Kontrollstelle: '+K('(-2\\mid'),u:K(')'),ans:3,tol:.001,traps:[[19,'Vorzeichen: (−2)⁴ = 16, also −0,5 · 16 = −8.'],[-13,'(−2)² = 4, nicht −4. Also 2 · 4 = +8.'],[-2,'−2 ist die Stelle. Gesucht ist der Wert h(−2).'],[-5,'Der Summand 2 · (−2)² = 8 fehlt. Rechne −8 + 8 + 3.']]}],
+    after:`${K('h(-x)=-0{,}5x^4+2x^2+3=h(x)')}: Der Graph ist achsensymmetrisch zur y-Achse. ${K('h(-2)=-8+8+3=3')}, Kontrollpunkt ${K('(-2\\mid 3)')}.`,
+    einfach:{text:`${OP('Setze')} gemeinsam −x in den Term von h ein. Die Regeln für (−x)⁴ und (−x)² stehen auf der Formelkarte. ${OP('Gib')} die Zahlen vor x⁴ und x² an. ${OP('Berechne')} dann h an der Kontrollstelle.`}},
+  hints:['Die Termdaten nennen h, der Analyse-Auftrag hat die Formelkarte, die Qualitätssicherung die Kontrollstelle −2.','(−x)⁴ = x⁴ und (−x)² = x². Die Zahlen −0,5 und 2 bleiben also gleich.','h(−2) = −0,5 · 16 + 2 · 4 + 3. Im Punkt steht zuerst die Stelle.']}
 ]},
-/* ===== 7 Gegner 2 ===== */
-{title:'Gegner 2: Der Graphen-Check',tag:'Aufgabenblock 2',sub:'Alle drei Prüffragen verbinden',badge:'📊 Graphen-Profi',hour:H2,short:'Graphen-Check',rankUp:'Analyst',
+/* ===== 4 Gegner ===== */
+{title:'Gegner: Der Graphen-Check',tag:'Aufgabenblock 1',sub:'Graphen zuordnen, Aussage prüfen, Fact Sheet',badge:'📊 Graphen-Profi',hour:H1,short:'Graphen-Check',rankUp:'Junior-Analyst',
  boss:{name:'Frau Ilić',role:'Controlling: „Im Bericht muss jede Skizze zum Term passen!“',ava:'👩‍💻',bar:'Skepsis',win:'Frau Ilić ist überzeugt!'},steps:[
- {type:'info',html:()=>person(`<p>Ich prüfe jede Skizze, bevor sie in einen Bericht kommt. Drei Aufgaben. Jede Antwort muss stimmen!</p>`,GR_BOSS2)+
-   `<div class="merke"><b>Gegner 2:</b> Drei Aufgaben in beliebiger Reihenfolge. Bis zu 15 ⭐ pro Aufgabe, Hilfen und 🔁 Rückblick sind frei.</div>`},
- {type:'mcq',blatt:'G2',wechsel:'Graph → Formel',title:'Der Graph im Bericht',text:'Im Bericht steht dieser Graph ohne Term.',
-  pre:()=>`<div class="fig">${GR_FIG(GR_P2,{ymin:-4,ymax:4})}</div>`,
-  q:'Ilić: „Welcher Term gehört zu diesem Graphen?“',o:[
-   {t:K('-x^4+2x^2+1'),ok:1,fb:'Genau: beide Enden unten, Achsenpunkt (0 | 1), Spiegelbild an der y-Achse.'},
-   {t:K('x^4-2x^2+1'),fb:'Vor x⁴ steht +1. Dann würden beide Enden nach oben zeigen.'},
-   {t:K('-x^4+2x^2-1'),fb:'Der Graph trifft die senkrechte Achse bei 1, nicht bei −1.'},
-   {t:K('-x^3+2x^2+1'),fb:'Grad 3 ist ungerade. Dann zeigten die Enden in verschiedene Richtungen.'}],
-  hints:['Lies drei Dinge ab: Enden, Punkt auf der senkrechten Achse, Spiegelbild.','Beide Enden zeigen nach unten: gerader Grad, negativer Koeffizient.','Der Graph trifft die senkrechte Achse bei 1.'],recap:[5,2]},
- {type:'calc',blatt:'G3',title:'Die Probe für k',text:`Ein Kollege schreibt: „${K('k(x)=2x^3-4x+1')} ist punktsymmetrisch.“ ${OP('Berechne')} ${K('k(1)')} und ${K('k(-1)')}, um es zu prüfen.`,
-  rows:[{pre:K('k(1)='),ans:-1,tol:.001,traps:[[-3,'Vorzeichen: Am Ende steht +1, also 2 − 4 + 1.'],[7,'Vorzeichen: −4 · 1 = −4.']]},
-        {pre:K('k(-1)='),ans:3,tol:.001,traps:[[1,'Das wäre −k(1). Rechne nach: 2 · (−1)³ − 4 · (−1) + 1 = −2 + 4 + 1.'],[-5,'(−1)³ = −1 und −4 · (−1) = +4. Rechne −2 + 4 + 1.'],[-1,'Das ist k(1). Setze −1 ein.']]}],
-  after:`${K('k(-1)=3')} ist weder ${K('k(1)=-1')} noch ${K('-k(1)=1')}. Keine Symmetrie: Die 1 ohne x zählt als ${K('1\\cdot x^0')} mit gerader Hochzahl.`,
-  einfach:{text:`Ist ${K('k(x)=2x^3-4x+1')} punktsymmetrisch? ${OP('Berechne')} dazu ${K('k(1)')} und ${K('k(-1)')}. Rechne zuerst die Potenzen.`},
-  hints:['Setze 1 und −1 ein. Rechne zuerst die Potenz.','(−1)³ = −1.','k(−1) = −2 + 4 + 1.'],
-  twin:{type:'calc',title:'Zwilling: eine andere Probe',text:`${OP('Berechne')} für ${K('m(x)=x^3-2x+3')} die Werte ${K('m(1)')} und ${K('m(-1)')}.`,
-   rows:[{pre:K('m(1)='),ans:2,tol:.001,traps:[[0,'Die 3 ohne x fehlt.']]},{pre:K('m(-1)='),ans:4,tol:.001,traps:[[-2,'Das wäre −m(1). Rechne −1 + 2 + 3.']]}],
-   after:'m(1) = 2 und m(−1) = 4: keine Symmetrie.'},
-  recap:[4,3]},
- {type:'calc',title:'Werte ohne Rechnen',text:`Für die punktsymmetrische Funktion ${K('q(x)=x^3-5x')} kennt Ilić ${K('q(2)=-2')} und ${K('q(3)=12')}. ${OP('Bestimme')} ${K('q(-2)')} und ${K('q(-3)')} mit der Symmetrie.`,
-  rows:[{pre:K('q(-2)='),ans:2,tol:.001,traps:[[-2,'Bei Punktsymmetrie dreht sich das Vorzeichen um: q(−2) = −q(2).'],[-18,'(−2)³ = −8 und −5 · (−2) = +10. Probe: −8 + 10 = 2.']]},
-        {pre:K('q(-3)='),ans:-12,tol:.001,traps:[[12,'Bei Punktsymmetrie gilt q(−3) = −q(3).'],[-42,'(−3)³ = −27 und −5 · (−3) = +15. Probe: −27 + 15 = −12.']]}],
-  after:`${K('q(-2)=-q(2)=2')} und ${K('q(-3)=-q(3)=-12')}. Probe: ${K('(-2)^3-5\\cdot(-2)=-8+10=2')}.`,
-  hints:['Punktsymmetrie heißt q(−x) = −q(x).','Dreh das Vorzeichen von q(2) und q(3) um.','q(−2) = 2 und q(−3) = −12.'],
-  twin:{type:'calc',title:'Zwilling: andere Werte',text:`Für die punktsymmetrische Funktion ${K('s(x)=x^3-2x')} gilt ${K('s(1)=-1')} und ${K('s(2)=4')}. ${OP('Bestimme')} ${K('s(-1)')} und ${K('s(-2)')}.`,
-   rows:[{pre:K('s(-1)='),ans:1,tol:.001,traps:[[-1,'Das Vorzeichen dreht sich um.']]},{pre:K('s(-2)='),ans:-4,tol:.001,traps:[[4,'Das Vorzeichen dreht sich um.']]}],
-   after:'s(−1) = 1 und s(−2) = −4.'},
-  recap:'Punktsymmetrie zum Ursprung heißt '+K('f(-x)=-f(x)')+': Der Wert an der Gegenzahl hat das umgekehrte Vorzeichen. Beispiel aus Level 3: '+K('f(1)=3')+' und '+K('f(-1)=-3')+' bei '+K('f(x)=-x^3+4x')+'.'},
+ {type:'info',html:()=>person(`<p>Ich prüfe jede Skizze, bevor sie in einen Bericht kommt. Drei Aufgaben, die letzte ist euer Fact Sheet. Überzeugt mich!</p>`,GR_BOSS)+
+   `<div class="merke spiel"><b>So funktioniert ein Gegner:</b> Jede gelöste Aufgabe senkt die Skepsis. Du wählst selbst, womit du anfängst. Beim ersten Versuch gibt es bis zu 15 ⭐ pro Aufgabe, nach Fehlern weniger. Hilfen sind immer frei und kosten keine Sterne, auch der 🔁 Rückblick auf die passende Level-Aufgabe. Im Shop gibt es für deine Sterne Quiz-Joker (50:50 für 10 ⭐, +15 s für 5 ⭐) und Knobel-Aufgaben (15 ⭐).</div>`},
+ {type:'decide',blatt:'G1',wechsel:'Graph → Formel',title:'Graphen ohne Etikett',text:`Ilić: „Im Ordner liegen vier Graphen, aber nur drei Terme.“ ${OP('Ordne')} jedem Graphen den passenden Term zu. Ein Graph passt zu keinem Term.`,
+  wb:{w:['yab','unendl','achs','punkt'],s:['Der Graph trifft die senkrechte Achse bei …, also …','Die Enden zeigen …, also …']},
+  actions:[K(GR_TU),K(GR_TV),K(GR_TW),'zu keinem Term'],
+  cards:[{title:'Graph A',fig:GR_FIG(GR_W),ans:2,fb:['Bei u trifft der Graph die senkrechte Achse bei 2. Graph A trifft sie bei −1.','v hat keine Zahl ohne x, der Graph ginge durch (0 | 0). Graph A trifft die Achse bei −1.','','Prüfe w: Zahl ohne x −1, Grad 3 mit 0,5 > 0, also rechts oben. Das passt zu Graph A.'],okfb:'Graph A: Punkt (0 | −1), links unten nach rechts oben. Das ist w.'},
+         {title:'Graph B',fig:GR_FIG(GR_U),ans:0,fb:['','v hat Grad 3, die Enden zeigen in verschiedene Richtungen. Bei Graph B zeigen beide nach oben.','w trifft die Achse bei −1. Graph B trifft sie bei 2.','Prüfe u: Zahl ohne x 2, Grad 4 mit positiver Zahl davor, also beide Enden oben. Das passt.'],okfb:'Graph B: Punkt (0 | 2), beide Enden oben, achsensymmetrisch. Das ist u.'},
+         {title:'Graph C',fig:GR_FIG(GR_D),ans:3,fb:['Der Punkt (0 | 2) passt zu u. Aber u hat vor x⁴ eine positive Zahl, dann zeigen beide Enden nach oben. Bei Graph C zeigen sie nach unten.','v geht durch (0 | 0). Graph C trifft die Achse bei 2.','w trifft die Achse bei −1. Graph C trifft sie bei 2.',''],okfb:'Graph C passt zu keinem Term: Er trifft die Achse bei 2 wie u, aber seine Enden zeigen nach unten. Bei u zeigen sie nach oben.'},
+         {title:'Graph D',fig:GR_FIG(GR_V),ans:1,fb:['u trifft die Achse bei 2. Graph D geht durch (0 | 0).','','w trifft die Achse bei −1. Graph D geht durch (0 | 0).','Prüfe v: keine Zahl ohne x, also (0 | 0). Grad 3 mit −1 davor, also rechts unten. Das passt.'],okfb:'Graph D: Punkt (0 | 0), links oben nach rechts unten, punktsymmetrisch. Das ist v.'}],
+  einfach:{text:`${OP('Ordne')} jedem Graphen einen Term zu. Prüfe zuerst den Punkt auf der senkrechten Achse, dann die Enden. Ein Graph passt zu keinem Term.`},
+  hints:['Lies bei jedem Graphen ab, wo er die senkrechte Achse trifft. Suche im Term die Zahl ohne x.','Zwei Graphen treffen die Achse bei 2. Vergleiche ihre Enden mit dem Grad und der Zahl vor x⁴ in u.','A gehört zu w, D zu v. Bei B und C entscheiden die Enden.'],recap:[2,1]},
+ {type:'fehlersuche',blatt:'G2',title:'Eine Aussage im Chat',wer:'Leon',text:`Ein Kollege schreibt: „In ${K('k(x)=2x^3-4x+1')} kommen nur ungerade Hochzahlen vor, also ist der Graph punktsymmetrisch.“ Leon prüft die Aussage so. ${OP('Beurteile')} Leons Weg: Tippe die erste falsche Zeile an.`,
+  zeilen:['In k stehen die Potenzen '+K('x^3')+' und '+K('x')+' mit den Hochzahlen 3 und 1.','Beide sind ungerade, also kommen nur ungerade Hochzahlen vor.','Also ist der Graph von k punktsymmetrisch zum Ursprung.'],
+  falsch:1,warum:`Die 1 ohne x zählt als ${K('1\\cdot x^0')}. Die Hochzahl 0 ist gerade. Die Hochzahlen sind also gemischt, und der Graph hat keine der beiden Symmetrien. Probe: ${K('k(1)=-1')}, aber ${K('k(-1)=3')}.`,
+  fb:{0:'Das stimmt: x³ und x haben die ungeraden Hochzahlen 3 und 1.',2:'Diese Zeile folgt aus Zeile 2. Der Fehler liegt davor.'},
+  korr:{q:'Wie lautet das richtige Urteil?',o:[
+   {t:'Die 1 zählt als 1 · x⁰, also gemischt: keine Symmetrie.',ok:1,fb:'Genau. Probe: k(1) = −1 und k(−1) = 3 sind weder gleich noch Gegenzahlen.'},
+   {t:'Die Aussage stimmt, weil der Grad 3 ungerade ist und das genügt.',fb:'Der Grad allein reicht nicht. Alle Hochzahlen zählen, auch die 0 bei der 1.'},
+   {t:'Wegen der 1 ist der Graph achsensymmetrisch.',fb:'Dafür müssten alle Hochzahlen gerade sein. 3 und 1 sind ungerade.'},
+   {t:'Punktsymmetrisch, die 1 ohne x ändert daran nichts.',fb:'Probe: k(1) = −1, dann müsste k(−1) = 1 sein. Es ist aber k(−1) = 3.'}]},
+  hints:['Prüfe jede Zeile einzeln.','Schau auf die Zahl 1 am Ende des Terms. Welche Hochzahl hat sie?','1 = 1 · x⁰. Ist 0 gerade oder ungerade?'],recap:[2,3]},
  {type:'mcq',bonus:1,art:'gegenfrage',title:'Gegenfrage: Plus statt Minus',text:`Jonas ändert im Comic-Term ${K('f(x)=-x^3+4x')} das Minus vor ${K('x^3')} in ein Plus.`,
   q:'Was ändert sich an den Enden des Graphen?',o:[
    {t:'Er verläuft jetzt von links unten nach rechts oben.',ok:1,fb:'Genau: ungerader Grad, jetzt positiver Koeffizient.'},
@@ -2775,41 +2638,26 @@ const LEVELS=[
    {t:'Nichts, denn die Hochzahl 3 bleibt ja gleich.',fb:'Das Vorzeichen des führenden Koeffizienten entscheidet, welches Ende oben liegt.'},
    {t:'Er verläuft jetzt von links oben nach rechts oben.',fb:'Bei ungeradem Grad zeigen die Enden in verschiedene Richtungen.'}],
   hints:['Der Grad bleibt 3.','Der führende Koeffizient ist jetzt +1.','Positiv: rechtes Ende oben.']},
- {type:'mcq',bonus:1,art:'transfer',title:'Transfer: Die Kursabweichung',text:`Eine Bank modelliert die Abweichung eines Wechselkurses vom Monatsmittel mit ${K('w(t)=0{,}02t^3-0{,}6t')}, t in Tagen vor (−) und nach (+) einem Stichtag. Bekannt ist ${K('w(5)=-0{,}5')}.`,
+ {type:'mcq',bonus:1,art:'transfer',title:'Transfer: Die Kursabweichung',text:`Eine Bank beschreibt mit ${K('w(t)=0{,}02t^3-0{,}6t')}, wie weit ein Wechselkurs vom Durchschnitt des Monats abweicht. t zählt die Tage vor (−) und nach (+) einem festen Tag. Es gilt ${K('w(5)=-0{,}5')}.`,
   q:`Welchen Wert hat ${K('w(-5)')}?`,o:[
    {t:K('0{,}5')+', weil w punktsymmetrisch ist',ok:1,fb:'Genau: nur ungerade Hochzahlen, also w(−5) = −w(5) = 0,5.'},
    {t:K('-0{,}5')+', weil w achsensymmetrisch ist',fb:'Die Hochzahlen 3 und 1 sind ungerade. Dann gilt w(−5) = −w(5).'},
    {t:K('-5')+', weil man die Stelle zurückgibt',fb:'Gesucht ist ein Funktionswert, nicht die Stelle.'},
    {t:'unbekannt, man muss erst alles neu rechnen',fb:'Die Symmetrie liefert den Wert ohne Rechnung: w(−5) = −w(5).'}],
-  hints:['Welche Hochzahlen hat w?','Nur ungerade: w(−t) = −w(t).','Dreh das Vorzeichen von w(5) um.']}
+  hints:['Welche Hochzahlen hat w?','Nur ungerade: w(−t) = −w(t).','Dreh das Vorzeichen von w(5) um.']},
+ {type:'cloze',title:'Das Fact Sheet für Jonas',text:`${OP('Ergänze')} die drei Prüffragen für den Comic-Term ${K('f(x)=-x^3+4x')}. Danach erscheint euer Fact Sheet.`,parts:[
+   ['1. Punkt auf der senkrechten Achse: ',[K('(0\\mid 0)')+', denn f(0) = 0',K('(0\\mid 4)')+', denn vor x steht 4',K('(0\\mid -1)')+', denn vor x³ steht −1'],0,'<br>'],
+   ['2. Enden: Grad 3 ist ungerade und −1 ist negativ, also ',['von links oben nach rechts unten','von links unten nach rechts oben','beide Enden zeigen nach unten'],0,'<br>'],
+   ['3. Spiegelbild: '+K('f(-x)='),[K('x^3-4x=-f(x)')+', punktsymmetrisch',K('-x^3+4x=f(x)')+', achsensymmetrisch',K('-x^3-4x')+', keine Symmetrie'],0,'']],
+  doc:grDoc,
+  okfb:'Alle drei Prüffragen sind beantwortet. Zeichnet die Skizze auf das Lernblatt und begründet sie dort in einem Satz.',
+  hints:['Setze x = 0 ein.','Ungerader Grad und negativer Koeffizient: rechtes Ende unten.','(−x)³ = −x³, also −(−x)³ = x³ und 4 · (−x) = −4x.'],recap:[2,3]}
 ]},
-/* ===== 8 Finale ===== */
-{title:'Finale: Das Fact Sheet',tag:'Handlungsprodukt',sub:'Fact Sheet „Den Graphen am Term erkennen“',badge:'🏁 Fact-Sheet-Profi',hour:H2,short:'Fact Sheet',final:true,rankUp:'Senior-Analyst',
- boss:{name:'Das Team-Meeting',role:'Jonas, Mia, Herr Petrov und Frau Ilić warten auf euer Fact Sheet',ava:'📄',bar:'Offene Fragen',win:'Euer Fact Sheet überzeugt das ganze Team!'},steps:[
- {type:'info',html:()=>person(`<p>Gleich ist das Team-Meeting, ${nm()}! Jetzt beantwortet ihr die drei Prüffragen für den Comic-Term ${K('f(x)=-x^3+4x')} und begründet die Skizze.</p>`)},
- {type:'cloze',title:'Abschnitt 1: Die drei Prüffragen',text:`${OP('Ergänze')} die Antworten für ${K('f(x)=-x^3+4x')}.`,parts:[
-   ['1. Punkt auf der senkrechten Achse: ',[K('(0\\mid 0)')+', es gibt keine Zahl ohne x',K('(0\\mid 4)')+', wegen der Zahl 4 vor x',K('(0\\mid -1)')+', wegen der Zahl vor x³'],0,'<br>'],
-   ['2. Spiegelbild: nur ungerade Hochzahlen 3 und 1, also ',['punktsymmetrisch zum Ursprung','achsensymmetrisch zur y-Achse','keine der beiden Symmetrien'],0,'<br>'],
-   ['3. Enden: Grad 3 ungerade, führender Koeffizient −1, also ',['von links oben nach rechts unten','von links unten nach rechts oben','beide Enden zeigen nach unten'],0,'']],
-  okfb:'Alle drei Prüffragen sind beantwortet.',
-  hints:['Setze x = 0 ein.','Schau, ob alle Hochzahlen gerade oder alle ungerade sind.','Ungerader Grad und negativer Koeffizient: rechtes Ende unten.']},
- {type:'write',title:'Abschnitt 2: Eure Begründung',text:`${OP('Begründe')} in einem eigenen Satz für Jonas, warum eure Skizze ganz links oben beginnt und ganz rechts unten endet.`,save:'begr',min:25,
-  keys:['grad','ungerade','hochzahl','koeffizient','vorzeichen','minus','negativ','-1','−1','x³','x^3','weil','höchste'],
-  wb:{w:['grad','fuehr','unendl'],s:['Weil der Grad … ist und …','Der führende Koeffizient ist …, deshalb …']},
-  starters:['Weil der Grad','Die höchste Hochzahl ist','Der führende Koeffizient'],
-  placeholder:'z. B.: Weil der Grad 3 ungerade ist und …',example:'Weil der Grad 3 ungerade ist und der führende Koeffizient −1 negativ ist, beginnt der Graph links oben und endet rechts unten.',
-  okfb:'Gut begründet. Der Satz steht jetzt auf eurem Fact Sheet.',missfb:'Nenne den Grad und das Vorzeichen des führenden Koeffizienten und begründe mit „weil“. Möchtest du deinen Satz ergänzen?',
-  hints:['Was sagt der Grad über die Enden?','Was sagt das Vorzeichen vor x³?','Satzanfang: „Weil der Grad … ist und der führende Koeffizient …“']},
- {type:'selfcheck',title:'Euer Fact Sheet',text:'Hier ist euer fertiges Fact Sheet. Prüft es mit der Checkliste.',doc:grDoc,copy:grText,checkTitle:'Endkontrolle',
-  items:['Beispielterm mit Grad und führendem Koeffizienten','Prüffrage 1: Punkt auf der senkrechten Achse','Prüffrage 2: Spiegelbild mit Probe','Prüffrage 3: Enden aus Grad und Vorzeichen','Skizze passend zu allen drei Antworten','Begründung mit „weil“'],
-  okfb:'Alles drin! Tippe auf „Gegner besiegen“ und präsentiere euer Fact Sheet.',
-  hints:['Geh das Fact Sheet Zeile für Zeile durch.','Jeder Punkt der Checkliste entspricht einer Zeile.','Hake erst ab, wenn du die Zeile wirklich gefunden hast.']}
-]},
-/* ===== 9 Quiz ===== */
-{title:'Abschlussquiz',tag:'Quiz',sub:'Fachbegriffe im Kahoot-Stil',badge:'🎯 Begriffs-Profi',num:'🎯',hour:H2,steps:[]}
+/* ===== 5 Quiz ===== */
+{title:'Abschlussquiz',tag:'Quiz',sub:'Fachbegriffe im Kahoot-Stil',badge:'🎯 Begriffs-Profi',num:'🎯',hour:H1,steps:[]}
 ];
 const QUIZ=[
- {q:`Der Grad von ${K('f(x)=2x^3-7x^5+x')} ist …`,o:[{t:'5',ok:1},{t:'3'},{t:'1'},{t:'7'}],why:'Der Grad ist die höchste Hochzahl, hier 5. Wo sie im Term steht, ist egal.'},
+ {q:'Welcher Term gehört zu keiner ganzrationalen Funktion?',o:[{t:K('2x^3+\\frac{1}{x}'),ok:1},{t:K('0{,}5x^4-x')},{t:K('7')},{t:K('\\frac{x^3}{4}')}],why:'1/x ist x hoch −1. Die Hochzahl −1 ist nicht erlaubt. 7 = 7 · x⁰ und x³ : 4 = 0,25x³ sind erlaubt.'},
  {q:`Der y-Achsenabschnitt von ${K('f(x)=4x^2-3x+6')} ist …`,o:[{t:K('(0\\mid 6)'),ok:1},{t:K('(6\\mid 0)')},{t:K('(0\\mid 4)')},{t:K('(0\\mid -3)')}],why:'Bei x = 0 bleibt die Zahl ohne x übrig: f(0) = 6.'},
  {q:'Kommen im Term nur gerade Hochzahlen vor, ist der Graph …',o:[{t:'achsensymmetrisch',ok:1},{t:'punktsymmetrisch'},{t:'ohne jede Symmetrie'},{t:'eine steigende Gerade'}],why:'Nur gerade Hochzahlen: f(−x) = f(x), also Spiegelbild an der y-Achse.'},
  {q:'Grad 3 und positiver führender Koeffizient: Der Graph verläuft …',o:[{t:'links unten nach rechts oben',ok:1},{t:'links oben nach rechts unten'},{t:'links oben und rechts oben'},{t:'links unten und rechts unten'}],why:'Ungerader Grad: Enden verschieden. Positiver Koeffizient: rechtes Ende oben.'},
@@ -2818,7 +2666,8 @@ const QUIZ=[
 ];
 /* ==== INHALT ENDE ==== */
 
-CONFIG.ueben=[{"level": 1, "aufgaben": "Aufgabe 1 a", "text": "Grad und führender Koeffizient ablesen"}, {"level": 2, "aufgaben": "Aufgabe 1 d und e", "text": "y-Achsenabschnitt und Punkt, Graphen zuordnen"}, {"level": 4, "aufgaben": "Aufgabe 1 b und f", "text": "Symmetrie nachweisen und eine Aussage beurteilen"}, {"level": 5, "aufgaben": "Aufgabe 1 c", "text": "Verlauf ganz links und ganz rechts beschreiben"}];
+CONFIG.ueben=[{"level": 1, "aufgaben": "Aufgabe 1 a", "text": "Grad, führender Koeffizient und y-Achsenabschnitt ablesen"}, {"level": 2, "aufgaben": "Aufgabe 1 b und c", "text": "Achsensymmetrie nachweisen, Verlauf an den Enden begründen"}, {"level": 3, "aufgaben": "Aufgabe 1 d", "text": "Funktionswert und Punkt an einer negativen Stelle"}, {"level": 4, "aufgaben": "Aufgabe 1 e und f", "text": "Graphen zuordnen und eine Aussage zur Symmetrie beurteilen"}];
+CONFIG.freigabe={"url": "../freigabe.json", "etappe": 6};
 CONFIG.ansicht="ruhig";
 CONFIG.codeHash="1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a191";delete CONFIG.code;
 start();
