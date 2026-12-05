@@ -989,6 +989,9 @@ const exitCode=n=>String(1000+hashStr(CONFIG.key+'|exit|'+n)%9000);
    Bearbeitet wird es am Anfang der nächsten Übungsstunde: Code 1 öffnet die Aufgaben (ohne Hilfen, Antworten ins Heft),
    Code 2 zeigt die Lösung. Danach tragen die Schüler ein, was richtig war. Das Ergebnis steht neben der Ich-kann-Ampel (Gegenprobe). */
 const hatExit=()=>typeof EXIT!=='undefined'&&!!EXIT&&!!(EXIT.aufgaben||[]).length;
+function warmHinten(){if(PRAK()||CONFIG.aufwaermen!=='hinten'||typeof AUFWAERMEN==='undefined'||!AUFWAERMEN||!AUFWAERMEN.length)return;const A=AUFWAERMEN;
+  LEVELS.push({title:'Wiederholung (freiwillig)',tag:'Wiederholung',sub:`${A.length} kurze Fragen aus den letzten Etappen`,badge:'🔁 Wiederholt',num:'🔁',icon:'🔁',short:'Wiederholung',roadH:'Zusatz',warm:true,opt:true,
+    steps:A.map((q,k)=>Object.assign({type:'mcq',title:`Wiederholung ${k+1}/${A.length}`+(q.woche!=null?(typeof q.woche==='number'?` · aus Etappe ${q.woche}`:` · ${q.woche}`):''),hints:[]},q))})}
 function exitAnhaengen(){if(!hatExit()||PRAK()||LEVELS.some(L=>L.exit))return;
   LEVELS.push({title:'Exit-Ticket',tag:'Exit-Ticket',sub:'Am Anfang der nächsten Übungsstunde, ohne Hilfen',badge:'🎟️ Exit-Ticket',num:'🎟️',icon:'🎟️',short:'Exit-Ticket',roadH:'Üben',exit:true,
     steps:[{type:'freigabe',code:exitCode(0),title:G('🎟️ ','')+'Exit-Ticket: Start in der Übungsstunde',
@@ -1003,7 +1006,7 @@ const laborCode=()=>String(1000+hashStr(CONFIG.key+'|labor')%9000);
 const versuchCode=n=>String(1000+hashStr(CONFIG.key+'|versuch|'+n)%9000);
 const praesCode=()=>String(1000+hashStr(CONFIG.key+'|praes')%9000);
 // Präsentation des Lernblatts am Ende: 15 min (ab 45 min Einheit), sonst kürzer. CONFIG.praes = {aufgaben:[…], gruppen:n} ist optional.
-const praesMin=()=>{const m=CONFIG.minuten||90;return m>=45?15:m>=30?10:5};
+const praesMin=()=>{const P=CONFIG.praes||{};if(P.minuten)return P.minuten;const m=CONFIG.minuten||90;return m>=45?15:m>=30?10:5};   // CONFIG.praes.minuten setzt die Dauer fest
 const zuhoerListe=()=>[G('Vergleiche mit deinem Lernblatt: ✓ bei gleichem Ergebnis, ? bei anderem oder Unklarem.','Vergleichen Sie mit Ihrem Lernblatt: ✓ bei gleichem Ergebnis, ? bei anderem oder Unklarem.'),
   G('Formuliert als Gruppe eine Rückfrage oder Ergänzung (eine Zeile auf dem Lernblatt).','Formulieren Sie als Gruppe eine Rückfrage oder Ergänzung (eine Zeile auf dem Lernblatt).')];
 function praesAufgaben(){const P=CONFIG.praes||{};if(P.aufgaben&&P.aufgaben.length)return P.aufgaben.map(plain);
@@ -1066,10 +1069,12 @@ function prepLevels(){
     steps:[{type:'info',title:'Gleich: Präsentation des Lernblatts',html:()=>praesHTML(),mount:c=>{if(state.teacher){const b=document.createElement('button');b.className='btn sec';b.style.cssText='width:100%;margin-top:8px';b.textContent='🎲 Auslosen (Beamer)';b.onclick=openLosen;c.appendChild(b)}}},
       {type:'freigabe',code:praesCode(),title:G('📵 Geräte zu','Geräte zu'),msg:`<div class="gzu"><h3>${G('📵 ','')}Geräte zu</h3><p>${G('Legt iPad, Handy und Laptop jetzt weg (Display nach unten oder Deckel zu). Nehmt Lernblatt und Stift.','Legen Sie iPad, Handy und Laptop jetzt weg (Display nach unten oder Deckel zu). Nehmen Sie Lernblatt und Stift.')}</p><p><b>Zuhör-Auftrag</b></p><ol>${zuhoerListe().map(t=>`<li>${t}</li>`).join('')}</ol><p>Wenn Präsentation und Rückfragen vorbei sind, nennt die Lehrkraft den <b>Freigabecode</b>.</p></div>`}]});
   // Spielregeln: kurze Übersicht vor dem Start, Freigabe mit Code, damit wirklich alle die Regeln kennen
-  {const L0=LEVELS[0]||{};out.push({title:'Spielregeln',tag:'Regeln',sub:G('Sterne, Hilfen, Haltepunkte, Klassenbalken','Punkte, Hilfen, Haltepunkte, Klassenbalken'),badge:'📜 Regeln gelesen',num:'📜',icon:'📜',hour:L0.hour,short:'Regeln',roadH:L0.roadH||'Start',regeln:true,
+  // CONFIG.regeln=false: ohne Spielregeln, die Klasse startet direkt mit dem Einstieg (wenn sie die Regeln aus früheren Etappen kennt)
+  if(CONFIG.regeln!==false){const L0=LEVELS[0]||{};out.push({title:'Spielregeln',tag:'Regeln',sub:G('Sterne, Hilfen, Haltepunkte, Klassenbalken','Punkte, Hilfen, Haltepunkte, Klassenbalken'),badge:'📜 Regeln gelesen',num:'📜',icon:'📜',hour:L0.hour,short:'Regeln',roadH:L0.roadH||'Start',regeln:true,
     steps:[{type:'info',title:'So läuft es: die Regeln in Kürze',html:()=>regelnHTML()}].concat(PRAK()?[]:[
       {type:'freigabe',code:regelCode(),title:'Weiter nach den Regeln',msg:'Lest die vier Regeln. Wenn alles klar ist, nennt eure Lehrkraft den <b>Freigabecode</b>.'}])})}
-  if(!PRAK()&&typeof AUFWAERMEN!=='undefined'&&AUFWAERMEN&&AUFWAERMEN.length){const A=AUFWAERMEN,L0=LEVELS[0];
+  // CONFIG.aufwaermen='hinten': das Aufwärmen steht nicht vor dem Einstieg, sondern als freiwillige Wiederholung nach dem Quiz (warmHinten)
+  if(!PRAK()&&CONFIG.aufwaermen!=='hinten'&&typeof AUFWAERMEN!=='undefined'&&AUFWAERMEN&&AUFWAERMEN.length){const A=AUFWAERMEN,L0=LEVELS[0];
     out.push({title:'Aufwärmen',tag:'Wiederholung',sub:`${A.length} kurze Fragen aus den letzten Wochen`,badge:'🔥 Aufgewärmt',num:'🔥',icon:'🔥',hour:L0.hour,short:'Aufwärmen',roadH:L0.roadH||'Start',warm:true,
       steps:A.map((q,k)=>Object.assign({type:'mcq',title:`Aufwärmen ${k+1}/${A.length}`+(q.woche!=null?(typeof q.woche==='number'?` · aus Woche ${q.woche}`:` · ${q.woche}`):''),hints:[]},q,
         k===0&&!q.text?{text:'Drei kurze Fragen aus den letzten Wochen zum Warmwerden. Du kannst das Aufwärmen auch auslassen und gleich mit dem Einstieg anfangen.'}:{}))})}
@@ -1406,7 +1411,7 @@ function faSumme(){const n={};Object.values(state.fa||{}).forEach(x=>{const id=F
 
 /* ---------- Rollen in der Zusammenarbeit: Leiste über jeder Aufgabe ---------- */
 const NOROLE=['exit','exitLsg','training','messung','vrolle','info','ampel','naechster','freigabe','plenum','kette','plan','vote','rolle','kahoot','quizEnd'];
-const workLevel=L=>!(L.exit||L.training||L.warm||L.regeln||L.praes||L.plenum||L.ki!=null||L.quiz||L.partner||L.versuch||L.sicherheit)&&LEVELS.indexOf(L)!==einIdx();   // L.klasse am Level ist die Angabe, die eingefügte Etappe hat ki
+const workLevel=L=>!(L.exit||L.opt||L.training||L.warm||L.regeln||L.praes||L.plenum||L.ki!=null||L.quiz||L.partner||L.versuch||L.sicherheit)&&LEVELS.indexOf(L)!==einIdx();   // L.klasse am Level ist die Angabe, die eingefügte Etappe hat ki
 // Rotationszähler: wie viele Arbeits-Etappen (Level, Gegner, Finale) vor dieser liegen
 function rolRot(li){return LEVELS.slice(0,li).filter(workLevel).length}
 function rolBelegung(li,si){const L=LEVELS[li],k=L.steps.slice(0,si).filter(x=>!NOROLE.includes(x.type)).length,r=rolRot(li);
@@ -1483,7 +1488,7 @@ function finishLevel(){
     if(L.partner){const T=state.team[L._o]||{},tb=teamBonus(i);if(T.solo)lines.push('Allein gelöst (Solo-Freigabe): kein Teambonus');else{b+=tb;lines.push(`Teambonus${tb<15?' (nach Fehlversuchen)':''}: <b>+${tb} ⭐</b>`)}}
     state.points+=b;updPts()}
   state.stepIdx[i]=0;save();confetti();
-  const r1=rankIdx(),ub=uebenFor(L);let last=i===LEVELS.length-1||(!!LEVELS[i+1]&&!!LEVELS[i+1].exit&&!L.exit),nxI=i+1,toHome=false;
+  const r1=rankIdx(),ub=uebenFor(L);let last=i===LEVELS.length-1||(!L.exit&&!L.opt&&LEVELS.slice(i+1).every(X=>X.exit||X.opt)),nxI=i+1,toHome=false;
   if(FREE()){const O=homeOrder(),c=O.slice(O.indexOf(i)+1).concat(O).find(j=>j!==i&&!state.done[j]&&isOpen(j));
     if(c!=null){nxI=c;last=false}else if(LEVELS.every((l,j)=>state.done[j]))last=true;else{last=false;toHome=true}}
   const nx=LEVELS[nxI];
@@ -1749,7 +1754,7 @@ function balkenState(){if(!state.balken||!Array.isArray(state.balken.e))state.ba
 // Erreichbare Sterne einer Etappe beim ersten Versuch, so wie solved() und finishLevel() sie vergeben (ohne Bonus, Knobel, Zwilling und Quiz):
 // Aufgabe 10, beim Gegner 15, Notiz am Haltepunkt und „Mein nächster Schritt“ 5, Abstimmung vorher 5 und nachher 10,
 // Etappe 20 (Aufwärmen und Haltepunkt 10), Sieg über einen Gegner +30, Teambonus +15. Die eingefügte Klassen-Gegner-Etappe zählt mit.
-function etappeMax(L){if(L.regeln||L.praes||L.quiz||L.exit||L.training)return 0;
+function etappeMax(L){if(L.regeln||L.praes||L.quiz||L.exit||L.opt||L.training)return 0;
   const a=L.steps.reduce((s,S)=>{if(S.bonus||S.knobel||['info','freigabe','rolle','ampel'].includes(S.type))return s;
     if(S.type==='plenum'||S.type==='naechster')return s+5;if(S.type==='vote')return s+(S.phase==='nach'?10:5);return s+(L.boss?15:10)},0);
   return a+(L.warm||L.plenum?10:20)+(L.boss?30:0)+(L.partner?15:0)}
@@ -2424,7 +2429,7 @@ function buildQuizLevel(){
    .concat([{type:'quizEnd'}]);
 }
 function start(){
-  if(typeof QUIZ==='undefined')window.QUIZ=[];state=load();if(CONFIG.codeHash)state.teacher=lkAngemeldet();freigabeLaden();SACH=CONFIG.stil==='sachlich';document.title=CONFIG.title;prepLevels();if(!PRAK())buildQuizLevel();exitAnhaengen();calcInit();setBodyCls();sachInit();
+  if(typeof QUIZ==='undefined')window.QUIZ=[];state=load();if(CONFIG.codeHash)state.teacher=lkAngemeldet();freigabeLaden();SACH=CONFIG.stil==='sachlich';document.title=CONFIG.title;prepLevels();if(!PRAK())buildQuizLevel();warmHinten();exitAnhaengen();calcInit();setBodyCls();sachInit();
   $('#bNext').onclick=()=>{const L=LEVELS[cur.li];if(cur.si<L.steps.length-1){cur.si++;renderStep();return}
     if(bossFree(cur.li)&&!state.teacher&&!FREI){const td=bossTodo(cur.li);if(td.length){toast(`Noch offen: ${td.map(i=>plain(L.steps[i].title||'Aufgabe')).join(', ')}`);goStep(td[0]);return}}
     finishLevel()};
@@ -2447,7 +2452,8 @@ const CONFIG={
   certTitle:'Analyse-Ausweis', certSub:'Ganzrationale Funktionen am Term erkennen · Fact Sheet Term-Check', certButton:'Meinen Analyse-Ausweis zeigen',
   nextTime:'Gleich übst du das Gelernte in „Üben“. Als Nächstes findest du heraus, an welchen Stellen ein Graph die waagerechte Achse trifft. 📉',
   minuten:45,
-  kuerzung:[{stufe:4,was:'Level 1: „Ein Punkt des Graphen“ (r(−2) und Punkt) als Bonus. Der Punkt an einer negativen Stelle bleibt Pflicht in der Partneraufgabe (Kontrollpunkt mit h(−2)).'}],
+  regeln:false, aufwaermen:'hinten', praes:{minuten:5,aufgaben:['das Fact Sheet mit Skizze']},   // Kürzung Etappe 6: direkt mit dem Einstieg starten, Kontextteil kurz
+  kuerzung:[{stufe:3,was:'Quiz auf 3 Fragen, davon 2 Transferfragen (das Exit-Ticket fragt den Kern am Freitag ab).'},{stufe:5,was:'Gegner: Fehlersuche „Eine Aussage im Chat“ als Bonus (gleiche Falle in Lernblatt G2 und Klausuraufgabe e), Transfer-Bonus gestrichen.'},{stufe:4,was:'Level 1: „Ein Punkt des Graphen“ (r(−2) und Punkt) als Bonus. Der Punkt an einer negativen Stelle bleibt Pflicht in der Partneraufgabe (Kontrollpunkt mit h(−2)).'}],
   key:'sim-ganzrational-11bc-45-v1', code:'TERM11BC',
   board:{wer:'Das Analyse-Team (eure Klasse): Wir helfen Jonas, einen Graphen ohne Rechner aus dem Term einzuschätzen.',
          ziel:'Ein Fact Sheet „Den Graphen am Term erkennen“ mit drei Prüffragen, einem Beispielterm und einer begründeten Skizze.',
@@ -2735,7 +2741,7 @@ const LEVELS=[
          {title:'Graph D',fig:GR_FIG(GR_V),ans:1,fb:['u trifft die Achse bei 2. Graph D geht durch (0 | 0).','','w trifft die Achse bei −1. Graph D geht durch (0 | 0).','Prüfe v: keine Zahl ohne x, also (0 | 0). Grad 3 mit −1 davor, also rechts unten. Das passt.'],okfb:'Graph D: Punkt (0 | 0), links oben nach rechts unten, punktsymmetrisch. Das ist v.'}],
   einfach:{text:`${OP('Ordne')} jedem Graphen einen Term zu. Prüfe zuerst den Punkt auf der senkrechten Achse, dann die Enden. Ein Graph passt zu keinem Term.`},
   hints:['Lies bei jedem Graphen ab, wo er die senkrechte Achse trifft. Suche im Term die Zahl ohne x.','Zwei Graphen treffen die Achse bei 2. Vergleiche ihre Enden mit dem Grad und der Zahl vor x⁴ in u.','A gehört zu w, D zu v. Bei B und C entscheiden die Enden.'],recap:[2,1]},
- {type:'fehlersuche',blatt:'G2',title:'Eine Aussage im Chat',wer:'Leon',text:`Ein Kollege schreibt: „In ${K('k(x)=2x^3-4x+1')} kommen nur ungerade Hochzahlen vor, also ist der Graph punktsymmetrisch.“ Leon prüft die Aussage so. ${OP('Beurteile')} Leons Weg: Tippe die erste falsche Zeile an.`,
+ {type:'fehlersuche',bonus:1,art:'fehlersuche',title:'Eine Aussage im Chat',wer:'Leon',text:`Ein Kollege schreibt: „In ${K('k(x)=2x^3-4x+1')} kommen nur ungerade Hochzahlen vor, also ist der Graph punktsymmetrisch.“ Leon prüft die Aussage so. ${OP('Beurteile')} Leons Weg: Tippe die erste falsche Zeile an.`,
   zeilen:['In k stehen die Potenzen '+K('x^3')+' und '+K('x')+' mit den Hochzahlen 3 und 1.','Beide sind ungerade, also kommen nur ungerade Hochzahlen vor.','Also ist der Graph von k punktsymmetrisch zum Ursprung.'],
   falsch:1,warum:`Die 1 ohne x zählt als ${K('1\\cdot x^0')}. Die Hochzahl 0 ist gerade. Die Hochzahlen sind also gemischt, und der Graph hat keine der beiden Symmetrien. Probe: ${K('k(1)=-1')}, aber ${K('k(-1)=3')}.`,
   fb:{0:'Das stimmt: x³ und x haben die ungeraden Hochzahlen 3 und 1.',2:'Diese Zeile folgt aus Zeile 2. Der Fehler liegt davor.'},
@@ -2752,13 +2758,6 @@ const LEVELS=[
    {t:'Nichts, denn die Hochzahl 3 bleibt ja gleich.',fb:'Das Vorzeichen des führenden Koeffizienten entscheidet, welches Ende oben liegt.'},
    {t:'Er verläuft jetzt von links oben nach rechts oben.',fb:'Bei ungeradem Grad zeigen die Enden in verschiedene Richtungen.'}],
   hints:['Der Grad bleibt 3.','Der führende Koeffizient ist jetzt +1.','Positiv: rechtes Ende oben.']},
- {type:'mcq',bonus:1,art:'transfer',title:'Transfer: Die Kursabweichung',text:`Eine Bank beschreibt mit ${K('w(t)=0{,}02t^3-0{,}6t')}, wie weit ein Wechselkurs vom Durchschnitt des Monats abweicht. t zählt die Tage vor (−) und nach (+) einem festen Tag. Es gilt ${K('w(5)=-0{,}5')}.`,
-  q:`Welchen Wert hat ${K('w(-5)')}?`,o:[
-   {t:K('0{,}5')+', weil w punktsymmetrisch ist',ok:1,fb:'Genau: nur ungerade Hochzahlen, also w(−5) = −w(5) = 0,5.'},
-   {t:K('-0{,}5')+', weil w achsensymmetrisch ist',fb:'Die Hochzahlen 3 und 1 sind ungerade. Dann gilt w(−5) = −w(5).'},
-   {t:K('-5')+', weil man die Stelle zurückgibt',fb:'Gesucht ist ein Funktionswert, nicht die Stelle.'},
-   {t:'unbekannt, man muss erst alles neu rechnen',fb:'Die Symmetrie liefert den Wert ohne Rechnung: w(−5) = −w(5).'}],
-  hints:['Welche Hochzahlen hat w?','Nur ungerade: w(−t) = −w(t).','Dreh das Vorzeichen von w(5) um.']},
  {type:'cloze',title:'Das Fact Sheet für Jonas',text:`${OP('Ergänze')} die drei Prüffragen für den Comic-Term ${K('f(x)=-x^3+4x')}. Danach erscheint euer Fact Sheet.`,parts:[
    ['1. Punkt auf der senkrechten Achse: ',[K('(0\\mid 0)')+', denn f(0) = 0',K('(0\\mid 4)')+', denn vor x steht 4',K('(0\\mid -1)')+', denn vor x³ steht −1'],0,'<br>'],
    ['2. Enden: Grad 3 ist ungerade und −1 ist negativ, also ',['von links oben nach rechts unten','von links unten nach rechts oben','beide Enden zeigen nach unten'],0,'<br>'],
@@ -2775,10 +2774,7 @@ const LEVELS=[
 {title:'Abschlussquiz',tag:'Quiz',sub:'Fachbegriffe im Kahoot-Stil',badge:'🎯 Begriffs-Profi',num:'🎯',hour:H1,steps:[]}
 ];
 const QUIZ=[
- {q:'Welcher Term gehört zu keiner ganzrationalen Funktion?',o:[{t:K('2x^3+\\frac{1}{x}'),ok:1},{t:K('0{,}5x^4-x')},{t:K('7')},{t:K('\\frac{x^3}{4}')}],why:'1/x ist x hoch −1. Die Hochzahl −1 ist nicht erlaubt. 7 = 7 · x⁰ und x³ : 4 = 0,25x³ sind erlaubt.'},
- {q:`Der y-Achsenabschnitt von ${K('f(x)=4x^2-3x+6')} ist …`,o:[{t:K('(0\\mid 6)'),ok:1},{t:K('(6\\mid 0)')},{t:K('(0\\mid 4)')},{t:K('(0\\mid -3)')}],why:'Bei x = 0 bleibt die Zahl ohne x übrig: f(0) = 6.'},
  {q:'Kommen im Term nur gerade Hochzahlen vor, ist der Graph …',o:[{t:'achsensymmetrisch',ok:1},{t:'punktsymmetrisch'},{t:'ohne jede Symmetrie'},{t:'eine steigende Gerade'}],why:'Nur gerade Hochzahlen: f(−x) = f(x), also Spiegelbild an der y-Achse.'},
- {q:'Grad 3 und positiver führender Koeffizient: Der Graph verläuft …',o:[{t:'links unten nach rechts oben',ok:1},{t:'links oben nach rechts unten'},{t:'links oben und rechts oben'},{t:'links unten und rechts unten'}],why:'Ungerader Grad: Enden verschieden. Positiver Koeffizient: rechtes Ende oben.'},
  {transfer:1,q:`Ein Lager plant mit ${K('L(t)=-t^4+30t^2+200')}. Wohin zeigen die Enden des Graphen?`,o:[{t:'beide nach unten',ok:1},{t:'beide nach oben'},{t:'links unten, rechts oben'},{t:'links oben, rechts unten'}],why:'Grad 4 ist gerade, der führende Koeffizient −1 negativ. Also zeigen beide Enden nach unten.'},
  {transfer:1,q:`Ein Kursmodell lautet ${K('k(x)=0{,}02x^3-0{,}5x')}. Sein Graph ist …`,o:[{t:'punktsymmetrisch',ok:1},{t:'achsensymmetrisch'},{t:'ohne Symmetrie'},{t:'beides zugleich'}],why:'Nur die ungeraden Hochzahlen 3 und 1: k(−x) = −k(x).'}
 ];
