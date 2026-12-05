@@ -661,7 +661,7 @@ const OP=o=>`<span class="op">${o}</span>`;
 /* ---------- Zustand ---------- */
 const S0={name:'',points:0,done:{},awarded:{},solved:{},maxStep:{},stepIdx:{},hints:0,quiz:{},teacher:false,sim:{},timer:null,bossHints:{},sci:false,seen:{},
   stufe:null,help:{},ampel:{},notes:{},votes:{},shop:{},team:{},tp:{},kg:{},kette:{},plan:null,balken:null,
-  ik:{},fa:{},ikb:{},gruppe:null,ver:{},gp:{}};   // ik: Ich-kann-Ampel je Level (nur lokal) · fa: Fehleranalyse je Schritt · ver: Fehlversuche bis zur Lösung · gp: Ergebnis der Gegenprobe je Level · ikb: Handzeichen-Auswertung (Lehrkraft) · gruppe: 2 oder 3
+  ik:{},fa:{},ikb:{},gruppe:null,ver:{},gp:{},tr:{},trP:0,exit:null};   // ik: Ich-kann-Ampel je Level (nur lokal) · fa: Fehleranalyse je Schritt · ver: Fehlversuche bis zur Lösung · gp: Ergebnis der Gegenprobe je Level · ikb: Handzeichen-Auswertung (Lehrkraft) · gruppe: 2 oder 3 · tr: Trainingsraum je Verfahren · exit: Selbstkontrolle des Exit-Tickets
 let state;
 /* Freigabe für die ganze Klasse: CONFIG.freigabe={url:'../freigabe.json',etappe:N} (build_sim.py --freigabe ... --etappe N).
    Steht in der Datei {"frei_bis": M} mit M >= N, gilt der freie Modus (FREI): alle Stationen und Schritte offen, Freigabe- und
@@ -984,6 +984,19 @@ function rankName(i){if(!SACH)return RANKS[i];const k=CONFIG.kompetenz;return k&
 // Inhalte verwenden weiter die ursprünglichen Indizes: recap:[li,si] und levelOpen(n) werden umgerechnet (ORIG).
 let ORIG=[],HALTS=[],KLASSEN=[],PARTNER=[],KETTEN=[],LABOR=[],VERSUCHE=[];
 const haltCode=n=>String(1000+hashStr(CONFIG.key+'|halt|'+n)%9000);
+const exitCode=n=>String(1000+hashStr(CONFIG.key+'|exit|'+n)%9000);
+/* Exit-Ticket (EXIT={frage,minuten,aufgaben:[{text,loesung,kurz,ueben,training}]} in content.js, sonst nichts): eigene Etappe nach dem Abschlussquiz.
+   Bearbeitet wird es am Anfang der nächsten Übungsstunde: Code 1 öffnet die Aufgaben (ohne Hilfen, Antworten ins Heft),
+   Code 2 zeigt die Lösung. Danach tragen die Schüler ein, was richtig war. Das Ergebnis steht neben der Ich-kann-Ampel (Gegenprobe). */
+const hatExit=()=>typeof EXIT!=='undefined'&&!!EXIT&&!!(EXIT.aufgaben||[]).length;
+function exitAnhaengen(){if(!hatExit()||PRAK()||LEVELS.some(L=>L.exit))return;
+  LEVELS.push({title:'Exit-Ticket',tag:'Exit-Ticket',sub:'Am Anfang der nächsten Übungsstunde, ohne Hilfen',badge:'🎟️ Exit-Ticket',num:'🎟️',icon:'🎟️',short:'Exit-Ticket',roadH:'Üben',exit:true,
+    steps:[{type:'freigabe',code:exitCode(0),title:G('🎟️ ','')+'Exit-Ticket: Start in der Übungsstunde',
+        msg:`Das Exit-Ticket ${G('bearbeitest du','bearbeiten Sie')} am Anfang der nächsten Übungsstunde, ohne Hilfen. Es zeigt, was vom Lernen hängen geblieben ist. ${G('Leg dein Heft bereit.','Legen Sie Ihr Heft bereit.')} Die Lehrkraft nennt den <b>Freigabecode</b>.`},
+      {type:'exit',title:'Exit-Ticket: Antworten ins Heft'},
+      {type:'freigabe',code:exitCode(1),title:'Lösung freischalten',msg:`${G('Bist du','Sind Sie')} fertig? Wenn alle fertig sind, nennt die Lehrkraft den <b>Freigabecode</b> für die Lösung.`},
+      {type:'exitLsg',title:'Lösung: '+G('Was hattest du richtig?','Was hatten Sie richtig?')}]})}
+function exitAmpel(){const v=[];LEVELS.forEach(L=>{if(!ikOn(L))return;const R=state.ik[L._o]||{};(L.ichkann||[]).forEach((t,i)=>{const a=(R.n||{})[i]||(R.v||{})[i];if(a)v.push(a)})});return v}
 const kgCode=n=>String(1000+hashStr(CONFIG.key+'|klasse|'+n)%9000);
 const regelCode=()=>String(1000+hashStr(CONFIG.key+'|regeln')%9000);
 const laborCode=()=>String(1000+hashStr(CONFIG.key+'|labor')%9000);
@@ -1041,6 +1054,9 @@ function versuchMsg(n){const X=VERSUCHE[n],V=X.V;
   return `<div class="gzu"><h3>${G('📵 ','')}Geräte zur Seite</h3><p>${G('Legt Tablet und Handy jetzt zur Seite und arbeitet am echten Aufbau. Tragt jeden Messwert sofort auf Seite 1 des Lernblatts ein.','Legen Sie Tablet und Handy jetzt zur Seite und arbeiten Sie am echten Aufbau. Tragen Sie jeden Messwert sofort auf Seite 1 des Lernblatts ein.')}</p>
    ${V.auftrag?`<div class="task">${val(V.auftrag)}</div>`:''}<p>Zeit: ca. <b>${V.minuten||CONFIG.versuchMinuten||15} min</b>. ${G('Wenn eure Messtabelle vollständig ist, zeigt ihr sie der Lehrkraft. Sie nennt den <b>Freigabecode</b> für die Auswertung.','Wenn die Messtabelle vollständig ist, zeigen Sie sie der Lehrkraft. Sie nennt den <b>Freigabecode</b> für die Auswertung.')}</p></div>
    <details class="given"><summary>Meine Rollenkarte</summary><div class="gb">${vKarten(V)||'Noch keine Rolle gewählt.'}</div></details>`}
+/* Zufall für Trainingsraum-Generatoren: ZZ(a,b,ohne) ganze Zahl von a bis b (ohne die Werte in ohne), ZW(liste) ein Element */
+function ZZ(a,b,ohne){const o=ohne||[];let x,k=0;do{x=a+Math.floor(Math.random()*(b-a+1));k++}while(o.includes(x)&&k<50);return x}
+function ZW(l){return l[Math.floor(Math.random()*l.length)]}
 function prepLevels(){
   LEVELS.forEach((L,i)=>{L._o=i;L.steps.forEach(S=>{if(Array.isArray(S.recap)&&LEVELS[S.recap[0]])S._rc=[LEVELS[S.recap[0]],LEVELS[S.recap[0]].steps[S.recap[1]]]})});   // Schritt als Objekt: eingefügte Schritte verschieben die Indizes
   const out=[];HALTS=[];KLASSEN=[];PARTNER=[];KETTEN=[];LABOR=[];VERSUCHE=[];MG={};
@@ -1389,8 +1405,8 @@ function fehlerGate(go){const ha=$('#hintArea');if(!faOk()||ctx.fa||!ha){go();re
 function faSumme(){const n={};Object.values(state.fa||{}).forEach(x=>{const id=FA_ALT[x]||x;n[id]=(n[id]||0)+1});return FEHLERTYPEN().filter(f=>n[f.id]).map(f=>({f,n:n[f.id]})).sort((a,b)=>b.n-a.n)}
 
 /* ---------- Rollen in der Zusammenarbeit: Leiste über jeder Aufgabe ---------- */
-const NOROLE=['messung','vrolle','info','ampel','naechster','freigabe','plenum','kette','plan','vote','rolle','kahoot','quizEnd'];
-const workLevel=L=>!(L.warm||L.regeln||L.praes||L.plenum||L.ki!=null||L.quiz||L.partner||L.versuch||L.sicherheit)&&LEVELS.indexOf(L)!==einIdx();   // L.klasse am Level ist die Angabe, die eingefügte Etappe hat ki
+const NOROLE=['exit','exitLsg','training','messung','vrolle','info','ampel','naechster','freigabe','plenum','kette','plan','vote','rolle','kahoot','quizEnd'];
+const workLevel=L=>!(L.exit||L.training||L.warm||L.regeln||L.praes||L.plenum||L.ki!=null||L.quiz||L.partner||L.versuch||L.sicherheit)&&LEVELS.indexOf(L)!==einIdx();   // L.klasse am Level ist die Angabe, die eingefügte Etappe hat ki
 // Rotationszähler: wie viele Arbeits-Etappen (Level, Gegner, Finale) vor dieser liegen
 function rolRot(li){return LEVELS.slice(0,li).filter(workLevel).length}
 function rolBelegung(li,si){const L=LEVELS[li],k=L.steps.slice(0,si).filter(x=>!NOROLE.includes(x.type)).length,r=rolRot(li);
@@ -1467,7 +1483,7 @@ function finishLevel(){
     if(L.partner){const T=state.team[L._o]||{},tb=teamBonus(i);if(T.solo)lines.push('Allein gelöst (Solo-Freigabe): kein Teambonus');else{b+=tb;lines.push(`Teambonus${tb<15?' (nach Fehlversuchen)':''}: <b>+${tb} ⭐</b>`)}}
     state.points+=b;updPts()}
   state.stepIdx[i]=0;save();confetti();
-  const r1=rankIdx(),ub=uebenFor(L);let last=i===LEVELS.length-1,nxI=i+1,toHome=false;
+  const r1=rankIdx(),ub=uebenFor(L);let last=i===LEVELS.length-1||(!!LEVELS[i+1]&&!!LEVELS[i+1].exit&&!L.exit),nxI=i+1,toHome=false;
   if(FREE()){const O=homeOrder(),c=O.slice(O.indexOf(i)+1).concat(O).find(j=>j!==i&&!state.done[j]&&isOpen(j));
     if(c!=null){nxI=c;last=false}else if(LEVELS.every((l,j)=>state.done[j]))last=true;else{last=false;toHome=true}}
   const nx=LEVELS[nxI];
@@ -1733,7 +1749,7 @@ function balkenState(){if(!state.balken||!Array.isArray(state.balken.e))state.ba
 // Erreichbare Sterne einer Etappe beim ersten Versuch, so wie solved() und finishLevel() sie vergeben (ohne Bonus, Knobel, Zwilling und Quiz):
 // Aufgabe 10, beim Gegner 15, Notiz am Haltepunkt und „Mein nächster Schritt“ 5, Abstimmung vorher 5 und nachher 10,
 // Etappe 20 (Aufwärmen und Haltepunkt 10), Sieg über einen Gegner +30, Teambonus +15. Die eingefügte Klassen-Gegner-Etappe zählt mit.
-function etappeMax(L){if(L.regeln||L.praes||L.quiz)return 0;
+function etappeMax(L){if(L.regeln||L.praes||L.quiz||L.exit||L.training)return 0;
   const a=L.steps.reduce((s,S)=>{if(S.bonus||S.knobel||['info','freigabe','rolle','ampel'].includes(S.type))return s;
     if(S.type==='plenum'||S.type==='naechster')return s+5;if(S.type==='vote')return s+(S.phase==='nach'?10:5);return s+(L.boss?15:10)},0);
   return a+(L.warm||L.plenum?10:20)+(L.boss?30:0)+(L.partner?15:0)}
@@ -1858,6 +1874,9 @@ function solText(S){
      case 'akte':return t+(S.q?plain(S.q)+' → '+A(plain(S.o.find(o=>o.ok).t)):'Experiment-Akte (lesen)');
      case 'plenum':{const H=HALTS[S.hi].H;return t+'Offene Frage: '+plain(H.frage)+' · Impulse: '+A((H.impulse||[]).map(plain).join(' / '))}
      case 'freigabe':return t+'Freigabecode '+A(S.code||HALTS[S.hi].code);
+     case 'exit':return t+'<ol>'+EXIT.aufgaben.map(x=>`<li>${plain(val(x.text))} → ${A(plain(val(x.loesung)))}</li>`).join('')+'</ol>';
+     case 'exitLsg':return t+'Selbstkontrolle (richtig, teilweise, falsch), individuell';
+     case 'training':return t+'Trainingsraum mit Zufallsaufgaben: '+A((S.verfahren||[]).map(v=>v.name).join(' · '));
      case 'kette':return t+'Plan: '+A(S.schritte.map((x,k)=>(k+1)+'. '+plain(x.t)+(x.fach?' ('+plain(x.fach)+')':'')).join(' → ')+' → '+plain(S.ziel));
      case 'plan':return t+'individuelle Reihenfolge; Voraussetzungen: '+A((CONFIG.modules||[]).map(m=>m.name+((m.needs||[]).length?' nach '+m.needs.map(n=>modInfo(n).name).join(', '):' frei')).join(' · '));
      case 'rolle':return t+'Gruppengröße, Rolle (A, B, zu dritt auch C) und Teamnummer wählen; Solo-Freigabe mit dem Lehrkraft-Code';
@@ -2095,6 +2114,52 @@ const W={
     state.plan=order.slice();save();fb.className='fb ok';fb.innerHTML=`✅ Dein Plan steht: ${order.map((id,k)=>`${k+1}. ${modInfo(id).name}`).join(' → ')}${S.okfb?'<br>'+S.okfb:''}`;b.disabled=true;api.solved()};
   draw();api.setAuto(()=>{order=planAuto();draw();b.click()});
  },
+ // Exit-Ticket: Aufgaben ohne Hilfen und ohne Rückmeldung, Antworten ins Heft
+ exit:(c,S,api)=>{const A=EXIT.aufgaben;
+  c.insertAdjacentHTML('beforeend',`<div class="merke"><b>${G('✏️ ','')}So geht's:</b> ${G('Schreib','Schreiben Sie')} die Antworten ins Heft, mit Rechnung oder einem Satz, wie in der Klausur. ${G('Leg','Legen Sie')} Hilfen, Rechner und Lernblatt weg. ${G('Du hast','Sie haben')} etwa ${EXIT.minuten||7} Minuten.</div>
+   <ol class="exitl">${A.map(x=>`<li><p class="auftrag">${val(x.text)}</p></li>`).join('')}</ol>`);
+  solved(true);ctx.auto=()=>{}},
+ // Lösung des Exit-Tickets: je Aufgabe richtig, teilweise oder falsch, danach Hinweise fürs Üben und Gegenprobe zur Ampel
+ exitLsg:(c,S,api)=>{const A=EXIT.aufgaben,E=state.exit||{w:{}},W3={r:'✅ richtig',t:'🟡 teilweise',f:'❌ falsch'};
+  c.insertAdjacentHTML('beforeend',`<p>${G('Vergleiche','Vergleichen Sie')} jede Antwort im Heft mit der Lösung. ${G('Sei','Seien Sie')} ehrlich: Das Ergebnis ${G('siehst nur du','sehen nur Sie')}.</p>
+   <ol class="exitl">${A.map((x,i)=>`<li><p class="auftrag">${val(x.text)}</p><div class="hintbox"><b>Lösung:</b> ${val(x.loesung)}</div><div class="dbtns" data-i="${i}">${Object.keys(W3).map(k=>`<button data-w="${k}" class="${E.w[i]===k?'ok':''}">${W3[k]}</button>`).join('')}</div></li>`).join('')}</ol><div class="fb" id="exitFb"></div>`);
+  const fb=$('#exitFb',c);
+  const fertig=()=>{if(A.some((x,i)=>!E.w[i]))return;state.exit=E;save();
+    const r=A.filter((x,i)=>E.w[i]==='r').length,amp=exitAmpel(),g=amp.length?amp.filter(a=>a==='g').length/amp.length:0,quote=r/A.length;
+    const offen=A.filter((x,i)=>E.w[i]!=='r');
+    const tipp=offen.map(x=>`<li>${x.kurz?val(x.kurz)+': ':''}${[x.ueben?'Üben ('+x.ueben+')':'',x.training?'Trainingsraum „'+x.training+'“':''].filter(Boolean).join(' oder ')||'Lösung genau lesen und die Aufgabe noch einmal rechnen'}</li>`).join('');
+    fb.className='fb ok';fb.innerHTML=`<b>${r} von ${A.length} richtig.</b> ${G('Zeig','Zeigen Sie')} das gleich per Handzeichen.`+
+      (offen.length?`<div class="newterms ueb"><b>📝 Damit ${G('übst du','üben Sie')} jetzt zuerst:</b><ul style="margin:4px 0 0">${tipp}</ul></div>`:`<div class="newterms ueb"><b>💪 Alles richtig.</b> Im Üben ${G('kannst du','können Sie')} gleich AFB III, Bonus oder den Trainingsraum wählen.</div>`)+
+      (amp.length?(g>=.5&&quote<.67?`<p class="abgl warn">${G('⚠️ ','')}<b>Gegenprobe:</b> ${G('Deine','Ihre')} Ich-kann-Ampel war überwiegend grün, im Exit-Ticket ${G('hattest du','hatten Sie')} weniger als zwei Drittel richtig. Das ist nach ein paar Tagen normal. Genau dafür ist das Üben da.</p>`
+        :g<.5&&quote>=.67?`<p class="abgl gut">${G('💡 ','')}<b>Gegenprobe:</b> Das Exit-Ticket lief besser als ${G('deine','Ihre')} Ampel. ${G('Du kannst','Sie können')} mehr, als ${G('du denkst','Sie denken')}.</p>`
+        :`<p class="abgl gut"><b>Gegenprobe:</b> Ampel und Exit-Ticket passen zusammen.</p>`):'');
+    if(!ctx.solved)solved(false,5*r)};
+  $$('.dbtns',c).forEach(d=>d.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+d.dataset.i;E.w[i]=b.dataset.w;
+    $$('[data-w]',d).forEach(x=>x.classList.toggle('ok',x===b));fertig()}));
+  if(A.every((x,i)=>E.w[i]))fertig();
+  ctx.auto=()=>{A.forEach((x,i)=>{const b=$(`.dbtns[data-i="${i}"] [data-w="r"]`,c);b&&b.click()})}},
+ // Trainingsraum: Zufallsaufgaben je Verfahren (verfahren:[{id,name,gen}], gen() liefert einen Schritt vom Typ calc, mcq, decide oder cloze).
+ // Freiwillig: Weiter ist sofort frei. „Verfahren sitzt“ nach ziel (Standard 3) Aufgaben in Folge beim ersten Versuch ohne „Lösung zeigen“.
+ training:(c,S,api)=>{const V=S.verfahren||[],ZIEL=S.ziel||3;if(!state.tr)state.tr={};const T=state.tr,st=id=>T[id]||(T[id]={n:0,ok:0,serie:0,sitzt:0});
+  $('#bNext').disabled=false;state.solved[ctx.key]=1;state.maxStep[cur.li]=Math.max(state.maxStep[cur.li]||0,cur.si+1);save();
+  let wahl=null;const kopf=document.createElement('div'),feld=document.createElement('div');c.appendChild(kopf);c.appendChild(feld);
+  const zeigKopf=()=>{const n=V.reduce((a,v)=>a+st(v.id).n,0);
+    kopf.innerHTML=`<div class="merke"><b>${G('🏋️ ','')}Trainingsraum:</b> Aufgaben mit immer neuen Zahlen. Wenn ${G('du','Sie')} ${ZIEL} Aufgaben eines Verfahrens nacheinander beim ersten Versuch ${G('löst','lösen')}, sitzt das Verfahren. Das ist freiwillig. ${G('Du kannst','Sie können')} jederzeit auf „Weiter“ tippen.<br><b>Aufgaben gerechnet: ${n}</b></div>
+     <div class="wahlb trw"><button class="chip ${wahl==null?'sel':''}" data-v="">🔀 Gemischt</button>${V.map(v=>{const s=st(v.id);return `<button class="chip ${wahl===v.id?'sel':''}" data-v="${v.id}">${s.sitzt?'✅ ':''}${v.name} <small>${s.sitzt?'sitzt':s.serie+'/'+ZIEL}</small></button>`}).join('')}</div>`;
+    $$('[data-v]',kopf).forEach(b=>b.onclick=()=>{wahl=b.dataset.v||null;neu()})};
+  const neu=()=>{let pool=wahl?V.filter(v=>v.id===wahl):V.filter(v=>!st(v.id).sitzt);if(!pool.length)pool=V;const v=ZW(pool),s=st(v.id),X=v.gen();
+    let fehl=0,zeig=false,fertig=false,rev=null;feld.innerHTML='';zeigKopf();
+    const card=document.createElement('div');card.className='card twin';card.innerHTML=`<div class="kicker">${G('🏋️ ','')}${v.name}</div>${X.title?`<h3>${X.title}</h3>`:''}${X.text?`<p class="auftrag">${val(X.text)}</p>`:''}${X.pre?X.pre():''}`;feld.appendChild(card);
+    const nb=()=>{const b=addCheckBtn(card,'Nächste Aufgabe ▶','sec');b.onclick=neu};
+    const a2={card,solved:()=>{if(fertig)return;fertig=true;s.n++;
+        if(!zeig&&!fehl){s.ok++;s.serie++;if((state.trP||0)<30){state.trP=(state.trP||0)+2;state.points+=2;updPts();floatPts('+2')}}else s.serie=0;
+        if(s.serie>=ZIEL&&!s.sitzt){s.sitzt=1;toast(`${G('✅ ','')}<b>${v.name}</b>: Verfahren sitzt!`)}
+        save();zeigKopf();const r=$('.trrev',card);if(r)r.remove();nb()},
+      wrong:()=>{fehl++;if(fehl>=2&&rev&&!$('.trrev',card)){const b=addCheckBtn(card,'👁 Lösung zeigen (zählt nicht für die Serie)','sec trrev');b.onclick=()=>{zeig=true;b.remove();rev()}}},
+      setAuto:f=>{rev=f}};
+    const a0=ctx.auto;W[X.type](card,X,a2);if(!rev&&ctx.auto!==a0)rev=ctx.auto;
+    ctx.auto=()=>{if(!fertig&&rev)rev()}};
+  neu()},
  freigabe:(c,S,api)=>{const B={code:S.code||HALTS[S.hi].code},halt=S.hi!=null&&S.kn==null&&S.kg==null&&!S.code?S.hi:null;
   c.insertAdjacentHTML('beforeend',`<p>${val(S.msg)||'Wartet, bis ihr die Frage im Plenum besprochen habt. Danach nennt eure Lehrkraft den <b>Freigabecode</b>.'}</p>${state.teacher?`<p class="tip">Lehrkraft-Modus: Der Code ist <b>${B.code}</b>.</p>`:''}`);
   const row=document.createElement('div');row.className='crow';row.innerHTML='<span>Freigabecode:</span><input inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Freigabecode">';c.appendChild(row);
@@ -2359,7 +2424,7 @@ function buildQuizLevel(){
    .concat([{type:'quizEnd'}]);
 }
 function start(){
-  if(typeof QUIZ==='undefined')window.QUIZ=[];state=load();if(CONFIG.codeHash)state.teacher=lkAngemeldet();freigabeLaden();SACH=CONFIG.stil==='sachlich';document.title=CONFIG.title;prepLevels();if(!PRAK())buildQuizLevel();calcInit();setBodyCls();sachInit();
+  if(typeof QUIZ==='undefined')window.QUIZ=[];state=load();if(CONFIG.codeHash)state.teacher=lkAngemeldet();freigabeLaden();SACH=CONFIG.stil==='sachlich';document.title=CONFIG.title;prepLevels();if(!PRAK())buildQuizLevel();exitAnhaengen();calcInit();setBodyCls();sachInit();
   $('#bNext').onclick=()=>{const L=LEVELS[cur.li];if(cur.si<L.steps.length-1){cur.si++;renderStep();return}
     if(bossFree(cur.li)&&!state.teacher&&!FREI){const td=bossTodo(cur.li);if(td.length){toast(`Noch offen: ${td.map(i=>plain(L.steps[i].title||'Aufgabe')).join(', ')}`);goStep(td[0]);return}}
     finishLevel()};
@@ -2387,7 +2452,7 @@ const CONFIG={
   board:{wer:'Das Analyse-Team (eure Klasse): Wir helfen Jonas, einen Graphen ohne Rechner aus dem Term einzuschätzen.',
          ziel:'Ein Fact Sheet „Den Graphen am Term erkennen“ mit drei Prüffragen, einem Beispielterm und einer begründeten Skizze.',
          wie:'Höchste Hochzahl suchen → Schnittpunkt mit Achse finden → Enden des Graphen festlegen → Spiegelbild des Graphen prüfen → Fact Sheet schreiben.'},
-  karte:{vorlage:'gebirge',symbole:{0:'💬',1:'🧱',2:'🔭',3:'🤝',4:'📊',5:'🎯'}},
+  karte:{vorlage:'gebirge',symbole:{0:'💬',1:'🧱',2:'🔭',3:'🤝',4:'📊',5:'🏋️',6:'🎯'}},
   ziele:[{t:'an einem Term die höchste Hochzahl, die Zahl davor und den Punkt auf der senkrechten Achse ablesen und weitere Punkte des Graphen ausrechnen.',level:[1,3]},
          {t:'an den Hochzahlen sagen, wohin die Enden des Graphen zeigen und ob er gespiegelt ist, und das mit −x nachweisen.',level:[2,3]},
          {t:'Graphen ohne Rechner den passenden Termen zuordnen und das begründen.',level:[4]}],
@@ -2495,6 +2560,55 @@ const AUFWAERMEN=[
 ];
 
 /* ---------- Etappen ---------- */
+/* ---------- Trainingsraum: Zufallsaufgaben je Verfahren (Generatoren, geprüft in test_sim.js) ---------- */
+const TR_Z=a=>String(a).replace('.','{,}');
+// Summanden [[Koeffizient, Hochzahl], …] in Anzeige-Reihenfolge als LaTeX-Term
+const TR_TERM=S=>S.map(([a,n],k)=>{const b=Math.abs(a),z=b===1&&n>0?'':TR_Z(b),x=n===0?'':n===1?'x':'x^'+n;return (a<0?'-':k?'+':'')+z+x}).join('');
+const TR_WERT=(S,x)=>S.reduce((s,[a,n])=>s+a*x**n,0);
+const TR_KOEF=()=>ZZ(-6,6,[0]);
+const TR_ENDEN=['von links unten nach rechts oben','von links oben nach rechts unten','links oben und rechts oben','links unten und rechts unten'];
+const TR_ENDE=(n,a)=>n%2?(a>0?0:1):(a>0?2:3);
+const TR_SYM=['achsensymmetrisch zur y-Achse','punktsymmetrisch zum Ursprung','keine Symmetrie'];
+const TR_VERFAHREN=[
+ {id:'bauplan',name:'Bauplan ablesen',gen:()=>{
+   const n=ZZ(3,5),m=ZZ(1,n-1),c=ZW([0,ZZ(-9,9,[0])]),an=TR_KOEF(),am=TR_KOEF();
+   let S=[[an,n],[am,m]];if(c)S.push([c,0]);S=ZW([1,1,0])?[S[1]].concat(S.slice(2),[S[0]]):S;   // meist steht die höchste Potenz nicht vorn
+   const f=S[0],nur=(t,a)=>t.filter(x=>x[0]!==a);
+   return {type:'calc',text:`${OP('Bestimme')} den Grad, den führenden Koeffizienten und den y-Achsenabschnitt von ${K('f(x)='+TR_TERM(S))}.`,rows:[
+     {pre:'Grad =',ans:n,traps:nur([[f[1],'Das ist die Hochzahl des ersten Summanden. Gesucht ist die höchste Hochzahl.']],n)},
+     {pre:'führender Koeffizient =',ans:an,traps:nur([[-an,'Achte auf das Vorzeichen vor der höchsten Potenz.'],[f[0],'Das ist die Zahl vor dem ersten Summanden. Gesucht ist die Zahl vor der höchsten Potenz.']],an)},
+     {pre:'Der Graph schneidet die y-Achse bei y =',ans:c,traps:nur([[an,'Setze x = 0 ein. Dann wird jeder Summand mit x zu null.'],[am,'Setze x = 0 ein. Dann wird jeder Summand mit x zu null.']],c)}]}}},
+ {id:'enden',name:'Enden bestimmen',gen:()=>{
+   const n=ZZ(2,5),a=ZW([1,-1])*ZZ(1,4),m=ZZ(0,n-1),b=TR_KOEF(),S=ZW([0,1])?[[b,m],[a,n]]:[[a,n],[b,m]],ans=TR_ENDE(n,a);
+   const fb=i=>{const g=i<2?'ungeradem':'geradem';return (i<2)!==(n%2===1)?`Grad ${n} ist ${n%2?'ungerade':'gerade'}. Dann zeigen die Enden in ${n%2?'verschiedene Richtungen':'dieselbe Richtung'}, nicht wie bei ${g} Grad.`:`Vor ${K('x^'+n)} steht ${TR_Z(a).replace('{,}',',').replace('-','−')}. Ist diese Zahl ${a>0?'positiv, liegt das rechte Ende oben':'negativ, liegt das rechte Ende unten'}.`};
+   return {type:'mcq',q:`Wohin zeigen die Enden des Graphen von ${K('f(x)='+TR_TERM(S))}?`,o:TR_ENDEN.map((t,i)=>i===ans?{t,ok:1,fb:`Richtig. Grad ${n} ist ${n%2?'ungerade':'gerade'} und die Zahl vor ${K('x^'+n)} ist ${a>0?'positiv':'negativ'}.`}:{t,fb:fb(i)})}}},
+ {id:'symmetrie',name:'Symmetrie erkennen',gen:()=>{
+   const art=ZZ(0,2),ex=art===0?ZW([[4,2,0],[4,2],[6,2,0],[2,0]]):art===1?ZW([[5,3,1],[3,1],[5,1],[5,3]]):ZW([[3,1,0],[4,1],[4,3,0],[3,2],[2,1,0]]);
+   const S=ex.map(n=>[TR_KOEF(),n]),gem=art===2&&ex.includes(0)&&ex.filter(n=>n%2).length===ex.length-1;
+   const fb=[`Achsensymmetrisch heißt: nur gerade Hochzahlen. Hier kommen ungerade vor.${art===2&&ex.includes(0)?' Die Zahl ohne x hat die Hochzahl 0 und zählt als gerade.':''}`,
+     `Punktsymmetrisch heißt: nur ungerade Hochzahlen. ${art===2&&ex.includes(0)?'Die Zahl ohne x zählt als x hoch 0, also gerade.':'Hier kommen gerade Hochzahlen vor.'}`,
+     `Prüfe die Hochzahlen: Sie sind alle ${art===0?'gerade':'ungerade'}. Dann gibt es eine Symmetrie.`];
+   return {type:'mcq',q:`${OP('Entscheide')}, welche Symmetrie der Graph von ${K('f(x)='+TR_TERM(S))} hat.`,o:TR_SYM.map((t,i)=>i===art?{t,ok:1,fb:gem?'Richtig. Die Zahl ohne x zählt als x hoch 0, deshalb sind die Hochzahlen gemischt.':'Richtig, die Hochzahlen entscheiden.'}:{t,fb:fb[i]})}}},
+ {id:'punkt',name:'Punkt berechnen',gen:()=>{
+   const n=ZZ(3,4),x0=ZW([-1,-2]),S=[[ZW([1,-1,2,-2,3]),n],[ZZ(-4,4,[0]),ZZ(1,2)],[ZZ(-5,5),0]].filter(t=>t[0]!==0),y=TR_WERT(S,x0);
+   const tr=[[S.reduce((s,[a,k])=>s+a*(k?-(Math.abs(x0)**k):1),0),'Prüfe die Potenzen: Bei gerader Hochzahl wird aus einer negativen Zahl eine positive, zum Beispiel (−2)⁴ = 16.'],
+     [TR_WERT(S,-x0),`Du hast ${-x0} eingesetzt. Gesucht ist die Stelle ${x0}. Setze sie in Klammern ein.`]].filter(t=>Math.abs(t[0]-y)>1e-9);
+   return {type:'calc',text:`${OP('Berechne')} ${K('f('+x0+')')} für ${K('f(x)='+TR_TERM(S))}. Setze die negative Zahl in Klammern ein.`,rows:[{pre:K('f('+x0+')=')+' ',ans:y,traps:tr}]}}}
+];
+
+/* ---------- Exit-Ticket: am Anfang der Übungsstunde, ohne Hilfen, Antworten ins Heft ---------- */
+const EXIT={frage:'Wie siehst du am Term, ob der Graph achsensymmetrisch ist?',minuten:7,aufgaben:[
+ {kurz:'Bauplan und Enden',ueben:'Aufgabe 1 a und c',training:'Bauplan ablesen',
+  text:`${OP('Gib')} für ${K('f(x)=x-2x^3+4')} den Grad, den führenden Koeffizienten und den y-Achsenabschnitt an. Gib dann in einem Satz an, wohin die Enden des Graphen zeigen.`,
+  loesung:`Grad 3, führender Koeffizient −2, y-Achsenabschnitt ${K('(0\\mid 4)')}. Grad 3 ist ungerade und −2 negativ, also verläuft der Graph von links oben nach rechts unten.`},
+ {kurz:'Symmetrie nachweisen',ueben:'Aufgabe 1 b',training:'Symmetrie erkennen',
+  text:`${OP('Prüfe')} mit ${K('g(-x)')}, ob der Graph von ${K('g(x)=x^4-3x^2+1')} achsensymmetrisch ist. Schreibe die Rechnung in zwei Zeilen auf.`,
+  loesung:`${K('g(-x)=(-x)^4-3\\cdot(-x)^2+1=x^4-3x^2+1=g(x)')}. Also ist der Graph achsensymmetrisch zur y-Achse.`},
+ {kurz:'Term zuordnen',ueben:'Aufgabe 1 e',training:'Enden bestimmen',
+  text:`Ein Graph verläuft von links unten nach rechts oben und geht durch ${K('(0\\mid 0)')}. ${OP('Entscheide')}, welcher Term passt: ${K('u(x)=x^4-2x^2')}, ${K('v(x)=-x^3+3x')} oder ${K('w(x)=x^3-3x')}. Begründe in einem Satz.`,
+  loesung:`${K('w')} passt. Grad 3 ist ungerade und die Zahl vor ${K('x^3')} ist positiv, also links unten und rechts oben. Außerdem ist ${K('w(0)=0')}. Bei ${K('u')} zeigen beide Enden nach oben, bei ${K('v')} liegt das rechte Ende unten.`}
+]};
+
 const H1='Stunde 1 · 45 min';
 const LEVELS=[
 /* ===== 0 Einstieg ===== */
@@ -2653,7 +2767,11 @@ const LEVELS=[
   okfb:'Alle drei Prüffragen sind beantwortet. Zeichnet die Skizze auf das Lernblatt und begründet sie dort in einem Satz.',
   hints:['Setze x = 0 ein.','Ungerader Grad und negativer Koeffizient: rechtes Ende unten.','(−x)³ = −x³, also −(−x)³ = x³ und 4 · (−x) = −4x.'],recap:[2,3]}
 ]},
-/* ===== 5 Quiz ===== */
+/* ===== 5 Trainingsraum (freiwillig, zählt nicht zur Zeit) ===== */
+{title:'Trainingsraum',tag:'Training',sub:'Freiwillig: Aufgaben mit immer neuen Zahlen',badge:'🏋️ Trainiert',num:'🏋️',icon:'🏋️',hour:H1,short:'Training',training:1,steps:[
+ {type:'training',title:'Trainingsraum: Term-Check',ziel:3,verfahren:TR_VERFAHREN}
+]},
+/* ===== 6 Quiz ===== */
 {title:'Abschlussquiz',tag:'Quiz',sub:'Fachbegriffe im Kahoot-Stil',badge:'🎯 Begriffs-Profi',num:'🎯',hour:H1,steps:[]}
 ];
 const QUIZ=[
