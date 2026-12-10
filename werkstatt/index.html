@@ -257,7 +257,7 @@
   <button type="button" role="tab" data-reiter="hilfe" aria-selected="false"><span class="sym" aria-hidden="true">❓</span>Hilfe</button>
 </nav>
 
-<script type="application/json" id="daten">{"klasse": "11BC", "fach": "Mathematik", "titel_mappe": "Mein Mathe-Werkzeugkasten", "form": "seiten", "etappen": [{"nr": 1, "art": "gefuehrt", "titel": "Daten ordnen und fair darstellen", "werkzeug": "Diagramm-Prüfer", "thema": "Ein Diagramm kann ehrlich oder irreführend sein. Beginnt die y-Achse nicht bei 0, wirkt ein kleiner Anstieg riesig. Den Anstieg in Prozent berechnest du mit (neu − alt)/alt · 100.", "erst_selbst": "Berechne von Hand, um wie viel Prozent ein Umsatz von 200 auf 210 Tausend Euro steigt.", "prompt": "Ein Diagramm-Prüfer: Ich gebe bis zu sechs Werte ein, zum Beispiel Monatsumsätze in Tausend Euro. Die Seite zeichnet daraus ein Säulendiagramm mit Achsentitel und Einheit. Ein Schalter wechselt zwischen „y-Achse ab 0“ und „y-Achse verkürzt“. Bei verkürzter Achse erscheint ein deutlicher Warnhinweis. Unter dem Diagramm steht der Anstieg vom ersten zum letzten Wert in Prozent.", "probe": "Gib 200, 205, 208 und 210 ein. Die Seite zeigt einen Anstieg von 5 %. Mit „y-Achse ab 0“ beginnt die Achse wirklich bei 0, und die Säulen sind fast gleich hoch.", "ki_falle": "Viele KIs lassen die y-Achse automatisch knapp unter dem kleinsten Wert beginnen. Dann sieht ein Anstieg von 5 % aus wie eine Verdopplung. Prüfe mit dem Schalter, wo deine Achse wirklich beginnt.", "anregungen": ["Ein Feld „Meine Aussage“: Die Seite prüft, ob ein Wort wie „dramatisch“ zum berechneten Anstieg passt", "Ein Liniendiagramm als zweite Darstellung derselben Werte", "Eine Prüfung auf doppelte oder unmögliche Werte wie im Unterricht"]}, {"nr": 2, "art": "gefuehrt", "titel": "Häufigkeiten und Kennzahlen verstehen", "werkzeug": "Kennzahlen-Rechner", "thema": "Mittelwert, Median und Spannweite beschreiben eine Liste von Werten mit wenigen Zahlen. Für den Median sortierst du die Werte zuerst. Die Standardabweichung zeigt, wie stark die Werte streuen.", "erst_selbst": "Bestimme für die Zeiten 8, 9, 9, 10 und 14 Minuten den Mittelwert, den Median und die Spannweite von Hand.", "prompt": "Ein Kennzahlen-Rechner: Ich gebe Werte getrennt durch Leerzeichen ein, zum Beispiel 8 9 9 10 14. Dezimalzahlen schreibe ich mit Komma. Die Seite zeigt Mittelwert, Median, Spannweite und Standardabweichung. Für die Standardabweichung teilst du durch n, nicht durch n − 1.", "probe": "Für 8 9 9 10 14 zeigt die Seite Mittelwert 10, Median 9, Spannweite 6 und Standardabweichung etwa 2,10. Gib die Werte auch unsortiert ein, zum Beispiel 14 8 10 9 9. Der Median muss 9 bleiben.", "ki_falle": "Beim Median vergessen KIs oft, die Liste vorher zu sortieren. Prüfe deshalb auch mit einer unsortierten Liste. Außerdem gibt es zwei Formeln für die Standardabweichung. Im Skript teilst du durch n und bekommst 2,10. Viele KIs teilen durch n − 1 und liefern 2,35.", "anregungen": ["Eine Häufigkeitstabelle mit absoluter und relativer Häufigkeit", "Ausreißer farbig markieren und einen Hinweis zeigen, statt sie zu löschen", "Ein Boxplot zu den eingegebenen Werten"]}, {"nr": 3, "art": "offen", "titel": "Von der Punktwolke zur Trendgeraden", "thema": "Aus einer Punktwolke wird eine Trendgerade y = mx + b. Die Steigung berechnest du aus zwei weit auseinanderliegenden Geradenpunkten, m gibt die Änderung je x-Einheit an.", "erst_selbst": "Bestimme von Hand die Gerade durch die Punkte (2|28) und (6|20). Prüfe, ob der Punkt (4|24) auf ihr liegt.", "probe": "m = −2 und b = 32, also y = −2x + 32. Der Punkt (4|24) liegt auf der Geraden.", "anregungen": ["Ein Rechner, der aus zwei Punkten m und b bestimmt und die Bedeutung von m mit Einheit in einem Satz ausgibt", "Eine Punktwolke, in die man selbst eine Gerade legt und verschiebt", "Ein Quiz: positive, negative oder keine lineare Tendenz?"], "ki_falle": "KIs vertauschen bei der Steigung gern Zähler und Nenner. Aus (2|28) und (6|20) wird dann m = −0,5 statt m = −2. Prüfe mit einem dritten Punkt, ob er auf deiner Geraden liegt."}, {"nr": 4, "art": "offen", "titel": "Regression, Residuen und Modellgüte", "thema": "Das Residuum e = y − ŷ zeigt, wie weit ein Punkt von der Geraden entfernt ist. Die Regressionsgerade macht die Summe der quadrierten Residuen am kleinsten. Extrapolation ist unsicher.", "erst_selbst": "Die Gerade ŷ = 2x + 1 soll die Punkte (1|4), (2|4) und (3|8) beschreiben. Berechne von Hand die Residuen e = y − ŷ und ihre Quadratsumme.", "probe": "Die Residuen sind 1, −1 und 1, die Quadratsumme ist 3. Der Punkt (1|4) liegt über der Geraden und hat ein positives Residuum.", "anregungen": ["Ein Werkzeug, das zu einer Geraden alle Residuen und ihre Quadratsumme berechnet und zwei Geraden vergleicht", "Eine Warnung, sobald ein x-Wert außerhalb der Daten liegt", "Ein Residuendiagramm, das Muster sichtbar macht"], "ki_falle": "Viele KIs rechnen das Residuum als ŷ − y. Dann sind alle Vorzeichen vertauscht, und Punkte oberhalb der Geraden bekommen ein negatives Residuum. Laut Skript gilt e = y − ŷ."}, {"nr": 5, "art": "offen", "titel": "Funktionsbegriff und Darstellungswechsel", "thema": "Eine Funktion ordnet jedem zulässigen x genau einen Wert zu. Denselben Zusammenhang kannst du als Text, Tabelle, Graph und Term darstellen.", "erst_selbst": "Ein Kinoticket kostet 9 €. Lege von Hand eine Wertetabelle für die Kosten K(x) = 9x mit x = 0 bis 4 Tickets an. Welche x sind im Sachzusammenhang erlaubt?", "probe": "Die Tabelle zeigt 0 €, 9 €, 18 €, 27 € und 36 €. Erlaubt sind nur ganze Zahlen x ≥ 0. Negative Ticketzahlen darf deine Seite nicht zeigen.", "anregungen": ["Ein Darstellungswechsler: Term eingeben, Wertetabelle und Graph erscheinen", "Ein Funktionstest: Wertepaare eingeben, das Werkzeug prüft, ob ein x zwei Werte bekommt", "Ein Zuordnungsspiel mit Graphen und Sachtexten"], "ki_falle": "KIs lassen in Wertetabellen gern negative Mengen oder Preise stehen, obwohl der Sachzusammenhang nur x ≥ 0 erlaubt. Prüfe, ob dein Werkzeug den Definitionsbereich beachtet."}, {"nr": 6, "art": "offen", "titel": "Ganzrationale Funktionen am Term erkennen", "thema": "Grad, führender Koeffizient, y-Achsenabschnitt und Symmetrie verraten am Term, wie der Graph einer ganzrationalen Funktion verläuft.", "erst_selbst": "Bestimme für f(x) = x³ + 1 von Hand den Grad, den y-Achsenabschnitt, f(1) und f(−1). Ist der Graph punktsymmetrisch zum Ursprung?", "probe": "Grad 3, y-Achsenabschnitt 1, f(1) = 2 und f(−1) = 0. Der Graph ist nicht punktsymmetrisch zum Ursprung, weil f(−1) nicht gleich −f(1) ist.", "anregungen": ["Ein Term-Analysator: Koeffizienten eingeben, Grad, Symmetrie und Verlauf für große |x| erscheinen", "Ein Graph mit Schiebereglern für die Koeffizienten", "Eine Lernkarte, die zu einem Term den passenden Graphen aus vier Vorschlägen suchen lässt"], "ki_falle": "KIs nennen f(x) = x³ + 1 manchmal punktsymmetrisch, weil sie den konstanten Summanden übersehen. Teste: f(1) = 2, aber −f(−1) = 0. Der Graph ist also nicht punktsymmetrisch zum Ursprung."}]}</script>
+<script type="application/json" id="daten">{"klasse": "11BC", "fach": "Mathematik", "titel_mappe": "Mein Mathe-Werkzeugkasten", "form": "seiten", "etappen": [{"nr": 1, "art": "gefuehrt", "titel": "Daten ordnen und fair darstellen", "werkzeug": "Diagramm-Prüfer", "thema": "Ein Diagramm kann ehrlich oder irreführend sein. Beginnt die y-Achse nicht bei 0, wirkt ein kleiner Anstieg riesig. Den Anstieg in Prozent berechnest du mit (neu − alt)/alt · 100.", "erst_selbst": "Berechne von Hand, um wie viel Prozent ein Umsatz von 200 auf 210 Tausend Euro steigt.", "prompt": "Ein Diagramm-Prüfer: Ich gebe bis zu sechs Werte ein, zum Beispiel Monatsumsätze in Tausend Euro. Die Seite zeichnet daraus ein Säulendiagramm mit Achsentitel und Einheit. Ein Schalter wechselt zwischen „y-Achse ab 0“ und „y-Achse verkürzt“. Bei verkürzter Achse erscheint ein deutlicher Warnhinweis. Unter dem Diagramm steht der Anstieg vom ersten zum letzten Wert in Prozent.", "probe": "Gib 200, 205, 208 und 210 ein. Die Seite zeigt einen Anstieg von 5 %. Mit „y-Achse ab 0“ beginnt die Achse wirklich bei 0, und die Säulen sind fast gleich hoch.", "ki_falle": "Viele KIs lassen die y-Achse automatisch knapp unter dem kleinsten Wert beginnen. Dann sieht ein Anstieg von 5 % aus wie eine Verdopplung. Prüfe mit dem Schalter, wo deine Achse wirklich beginnt.", "anregungen": ["Ein Feld „Meine Aussage“: Die Seite prüft, ob ein Wort wie „dramatisch“ zum berechneten Anstieg passt", "Ein Liniendiagramm als zweite Darstellung derselben Werte", "Eine Prüfung auf doppelte oder unmögliche Werte wie im Unterricht"]}, {"nr": 2, "art": "gefuehrt", "titel": "Häufigkeiten und Kennzahlen verstehen", "werkzeug": "Kennzahlen-Rechner", "thema": "Mittelwert, Median und Spannweite beschreiben eine Liste von Werten mit wenigen Zahlen. Für den Median sortierst du die Werte zuerst. Die Standardabweichung zeigt, wie stark die Werte streuen.", "erst_selbst": "Bestimme für die Zeiten 8, 9, 9, 10 und 14 Minuten den Mittelwert, den Median und die Spannweite von Hand.", "prompt": "Ein Kennzahlen-Rechner: Ich gebe Werte getrennt durch Leerzeichen ein, zum Beispiel 8 9 9 10 14. Dezimalzahlen schreibe ich mit Komma. Die Seite zeigt Mittelwert, Median, Spannweite und Standardabweichung. Für die Standardabweichung teilst du durch n, nicht durch n − 1.", "probe": "Für 8 9 9 10 14 zeigt die Seite Mittelwert 10, Median 9, Spannweite 6 und Standardabweichung etwa 2,10. Gib die Werte auch unsortiert ein, zum Beispiel 14 8 10 9 9. Der Median muss 9 bleiben.", "ki_falle": "Beim Median vergessen KIs oft, die Liste vorher zu sortieren. Prüfe deshalb auch mit einer unsortierten Liste. Außerdem gibt es zwei Formeln für die Standardabweichung. Im Skript teilst du durch n und bekommst 2,10. Viele KIs teilen durch n − 1 und liefern 2,35.", "anregungen": ["Eine Häufigkeitstabelle mit absoluter und relativer Häufigkeit", "Ausreißer farbig markieren und einen Hinweis zeigen, statt sie zu löschen", "Ein Boxplot zu den eingegebenen Werten"]}, {"nr": 3, "art": "offen", "titel": "Von der Punktwolke zur Trendgeraden", "thema": "Aus einer Punktwolke wird eine Trendgerade y = mx + b. Die Steigung berechnest du aus zwei weit auseinanderliegenden Geradenpunkten, m gibt die Änderung je x-Einheit an.", "erst_selbst": "Bestimme von Hand die Gerade durch die Punkte (2|28) und (6|20). Prüfe, ob der Punkt (4|24) auf ihr liegt.", "probe": "m = −2 und b = 32, also y = −2x + 32. Der Punkt (4|24) liegt auf der Geraden.", "anregungen": ["Ein Rechner, der aus zwei Punkten m und b bestimmt und die Bedeutung von m mit Einheit in einem Satz ausgibt", "Eine Punktwolke, in die man selbst eine Gerade legt und verschiebt", "Ein Quiz: positive, negative oder keine lineare Tendenz?"], "ki_falle": "KIs vertauschen bei der Steigung gern Zähler und Nenner. Aus (2|28) und (6|20) wird dann m = −0,5 statt m = −2. Prüfe mit einem dritten Punkt, ob er auf deiner Geraden liegt."}, {"nr": 4, "art": "offen", "titel": "Regression, Residuen und Modellgüte", "thema": "Das Residuum e = y − ŷ zeigt, wie weit ein Punkt von der Geraden entfernt ist. Die Regressionsgerade macht die Summe der quadrierten Residuen am kleinsten. Extrapolation ist unsicher.", "erst_selbst": "Die Gerade ŷ = 2x + 1 soll die Punkte (1|4), (2|4) und (3|8) beschreiben. Berechne von Hand die Residuen e = y − ŷ und ihre Quadratsumme.", "probe": "Die Residuen sind 1, −1 und 1, die Quadratsumme ist 3. Der Punkt (1|4) liegt über der Geraden und hat ein positives Residuum.", "anregungen": ["Ein Werkzeug, das zu einer Geraden alle Residuen und ihre Quadratsumme berechnet und zwei Geraden vergleicht", "Eine Warnung, sobald ein x-Wert außerhalb der Daten liegt", "Ein Residuendiagramm, das Muster sichtbar macht"], "ki_falle": "Viele KIs rechnen das Residuum als ŷ − y. Dann sind alle Vorzeichen vertauscht, und Punkte oberhalb der Geraden bekommen ein negatives Residuum. Laut Skript gilt e = y − ŷ."}, {"nr": 5, "art": "offen", "titel": "Funktionsbegriff und Darstellungswechsel", "thema": "Eine Funktion ordnet jedem zulässigen x genau einen Wert zu. Denselben Zusammenhang kannst du als Text, Tabelle, Graph und Term darstellen.", "erst_selbst": "Ein Kinoticket kostet 9 €. Lege von Hand eine Wertetabelle für die Kosten K(x) = 9x mit x = 0 bis 4 Tickets an. Welche x sind im Sachzusammenhang erlaubt?", "probe": "Die Tabelle zeigt 0 €, 9 €, 18 €, 27 € und 36 €. Erlaubt sind nur ganze Zahlen x ≥ 0. Negative Ticketzahlen darf deine Seite nicht zeigen.", "anregungen": ["Ein Darstellungswechsler: Term eingeben, Wertetabelle und Graph erscheinen", "Ein Funktionstest: Wertepaare eingeben, das Werkzeug prüft, ob ein x zwei Werte bekommt", "Ein Zuordnungsspiel mit Graphen und Sachtexten"], "ki_falle": "KIs lassen in Wertetabellen gern negative Mengen oder Preise stehen, obwohl der Sachzusammenhang nur x ≥ 0 erlaubt. Prüfe, ob dein Werkzeug den Definitionsbereich beachtet."}, {"nr": 6, "art": "offen", "titel": "Ganzrationale Funktionen am Term erkennen", "thema": "Grad, führender Koeffizient, y-Achsenabschnitt und Symmetrie verraten am Term, wie der Graph einer ganzrationalen Funktion verläuft.", "erst_selbst": "Bestimme für f(x) = x³ + 1 von Hand den Grad, den y-Achsenabschnitt, f(1) und f(−1). Ist der Graph punktsymmetrisch zum Ursprung?", "probe": "Grad 3, y-Achsenabschnitt 1, f(1) = 2 und f(−1) = 0. Der Graph ist nicht punktsymmetrisch zum Ursprung, weil f(−1) nicht gleich −f(1) ist.", "anregungen": ["Ein Term-Analysator: Koeffizienten eingeben, Grad, Symmetrie und Verlauf für große |x| erscheinen", "Ein Graph mit Schiebereglern für die Koeffizienten", "Eine Lernkarte, die zu einem Term den passenden Graphen aus vier Vorschlägen suchen lässt"], "ki_falle": "KIs nennen f(x) = x³ + 1 manchmal punktsymmetrisch, weil sie den konstanten Summanden übersehen. Teste: f(1) = 2, aber −f(−1) = 0. Der Graph ist also nicht punktsymmetrisch zum Ursprung."}, {"nr": 7, "art": "offen", "titel": "Nullstellen, Termformen und Verlauf", "thema": "Nullstellen sind die Stellen mit f(x) = 0. Ein Produkt ist null, wenn ein Faktor null ist. Deshalb zeigt die Faktorform f(x) = a·(x − x₁)·(x − x₂) die Nullstellen x₁ und x₂ direkt, die Normalform den y-Achsenabschnitt.", "erst_selbst": "Bestimme für f(x) = 2·(x − 3)·(x + 1) von Hand beide Nullstellen und den y-Achsenabschnitt. Mach für jede Nullstelle die Probe durch Einsetzen.", "probe": "Die Nullstellen sind x = 3 und x = −1, denn f(3) = 0 und f(−1) = 0. Der y-Achsenabschnitt ist f(0) = 2·(−3)·1 = −6.", "anregungen": ["Ein Nullstellen-Finder: Faktorform eingeben, Nullstellen und Probe durch Einsetzen erscheinen", "Ein Graph, an dem du die Faktoren verschiebst und siehst, wie die Nullstellen mitwandern", "Ein Quiz für Mitschüler, das Terme in Faktorform, Normalform und Scheitelpunktform zuordnen lässt"], "ki_falle": "KIs lesen aus f(x) = 2·(x − 3)·(x + 1) manchmal die Nullstellen x = −3 und x = 1 ab, weil sie das Vorzeichen übernehmen. Teste: f(−3) = 24 und f(1) = −8. Richtig sind x = 3 und x = −1, denn dort ist f(x) = 0."}]}</script>
 <script>
 (function () {
   "use strict";
@@ -399,12 +399,15 @@
   }
 
   /* ---------- Status ---------- */
+  function altNr(nr) { return (D.altmappe || []).indexOf(nr) >= 0; }
+  function altDa() { return !!(D.altmappe && S.alt && S.alt.code); }
   function status(nr) {
     var s = S.seiten[String(nr)];
-    if (!s) return { gebaut: false, geprueft: false, kicheck: false };
+    var code = (s && s.code) || (altNr(nr) && altDa());
+    if (!s) return { gebaut: !!code, geprueft: false, kicheck: false };
     return {
-      gebaut: !!s.code,
-      geprueft: !!s.code && s.notiz.ok && s.notiz.probe.trim().length >= 10,
+      gebaut: !!code,
+      geprueft: !!code && s.notiz.ok && s.notiz.probe.trim().length >= 10,
       kicheck: s.notiz.fehler.trim().length >= 10
     };
   }
@@ -448,6 +451,41 @@
       }).join("") + '<button type="button" class="egal" data-farbe="" aria-pressed="' + (!S.farbe) + '">egal</button></div>';
   }
 
+  /* ---------- Alte Mappe (nur wenn etappen.json "altmappe" nennt) ---------- */
+  function altText() {
+    var n = D.altmappe || [];
+    return n.length === 1 ? "Etappe " + n[0] : "Etappe " + n.slice(0, -1).join(", ") + " und " + n[n.length - 1];
+  }
+  function altImBrowser() {
+    try { var w = localStorage.getItem("ki-werkstatt-" + D.klasse + "-entwurf"); return w && /<html/i.test(w) ? w : ""; } catch (e) { return ""; }
+  }
+  function altHtml() {
+    var h = '<section class="karte" id="altbox"><h2>Alte Mappe übernehmen</h2>';
+    if (altDa()) {
+      h += '<p class="gut">✔ Deine alte Mappe ist übernommen. Sie ist deine Seite für ' + altText() + ". Weiter geht es mit Schritt 4.</p>" +
+        '<div class="knoepfe"><button type="button" class="knopf klein" data-tu="alt-ansehen">Alte Mappe ansehen</button>' +
+        '<label class="knopf klein" for="k-alt">Andere Datei wählen</label></div>';
+    } else {
+      var b = altImBrowser();
+      h += "<p>Du hast " + altText() + " schon in deiner alten Mappe-Datei gebaut. Übernimm sie einmal. Sie wird eine Seite deiner neuen Mappe, und du musst nichts neu bauen.</p>" +
+        '<div class="knoepfe">' + (b ? '<button type="button" class="knopf haupt" data-tu="alt-browser">Aus diesem Browser übernehmen</button>' : "") +
+        '<label class="knopf' + (b ? "" : " haupt") + '" for="k-alt">Alte Datei hochladen</label></div>' +
+        (b ? '<p class="leise">In diesem Browser liegt noch dein letzter Stand aus der alten Werkstatt.</p>' : "") +
+        '<p class="leise">Hast du keine alte Datei, baust du die Etappe mit den Schritten unten neu.</p>';
+    }
+    h += '<input type="file" id="k-alt" accept=".html,.htm,text/html" hidden><p class="meldung" id="alt-meldung" role="status"></p>' +
+      '<div class="vorschau-rahmen" id="alt-rahmen" hidden><div class="vollbild-leiste"><button type="button" class="knopf klein" data-tu="vollbild-aus">Schließen</button></div>' +
+      '<iframe class="vorschau" id="alt-vorschau" title="Alte Mappe" sandbox="allow-scripts allow-modals"></iframe></div>';
+    return h + "</section>";
+  }
+  function setzeAlt(roh) {
+    var code = bereinige(roh || "").trim();
+    if (!/<html|<body|<!doctype/i.test(code)) { var m = $("alt-meldung"); if (m) m.textContent = "Das ist keine HTML-Datei. Wähle deine alte Mappe, zum Beispiel mappe_e02.html."; return false; }
+    S.alt = { code: code, zeit: Date.now() };
+    geaendert(); zeigeEtappe();
+    return true;
+  }
+
   function zeigeEtappe() {
     var et = etappeNr(aktuell);
     if (!et) { $("etappe").innerHTML = '<p class="karte">Noch keine Etappe.</p>'; return; }
@@ -456,12 +494,15 @@
     h += '<p class="leise">Etappe ' + et.nr + (et.art === "gefuehrt" ? ", geführter Einstieg" : ", du wählst selbst") + "</p>";
     h += "<h2>" + esc(et.titel) + "</h2>" + '<div id="haken-oben">' + hakenHtml(et.nr) + "</div>";
     h += "<p>" + esc(et.thema) + "</p></section>";
+    var altHier = altNr(et.nr);
+    if (altHier) h += altHtml();
 
     h += '<section class="karte">';
     // Schritt 1
     h += '<div class="schritt"><span class="nr">1</span><div><h3>Erst selbst rechnen</h3><p>' + esc(et.erst_selbst) + "</p>" +
       '<p class="leise">Auf einen Zettel. Diese Werte brauchst du in Schritt 4.</p></div></div>';
     // Schritt 2
+    if (altHier && altDa()) h += '<details><summary>Trotzdem neu bauen (Schritt 2 und 3)</summary>';
     h += '<div class="schritt"><span class="nr">2</span><div><h3>Bauen lassen</h3>';
     if (et.art === "gefuehrt") h += "<p>Du baust: <strong>" + esc(et.werkzeug) + "</strong></p>";
     else h += ideenHtml(et);
@@ -498,9 +539,11 @@
       '<div class="knoepfe"><button type="button" class="knopf haupt" data-tu="aender-kopieren">Änderung kopieren</button></div>' +
       '<p class="leise">Schick den Prompt im selben Chat ab und füge die Antwort oben wieder ein.</p></div></div>' +
       "</div></div>";
+    if (altHier && altDa()) h += "</details>";
     // Schritt 4
     h += '<div class="schritt"><span class="nr">4</span><div><h3>Prüfen und notieren</h3>' +
       "<p>Probiere deine Seite mit den Werten vom Zettel aus.</p>" +
+      (altHier && altDa() ? '<p class="leise">Aus der alten Mappe kannst du die Tests aus dem Testfeld und die Einträge aus dem Protokoll übernehmen.</p>' : "") +
       "<details><summary>Ergebnis zum Vergleich aufdecken</summary><p>" + esc(et.probe) + "</p>" +
       '<p class="leise">Baust du etwas ohne Rechnung, prüfst du jede Aussage deiner Seite am Skript.</p></details>' +
       '<details><summary>Achtung, KI-Falle</summary><p>' + esc(et.ki_falle) + "</p></details>" +
@@ -592,6 +635,11 @@
     if (e.target.id === "n-ok") { seite(aktuell).notiz.ok = e.target.checked; geaendert(); aktualisiereHaken(); }
     else if (e.target.id === "neuer-chat") aenderAnzeigen(aktuellAenderung);
     else if (e.target.id === "k-laden") ladeMappe(e.target);
+    else if (e.target.id === "k-alt" && e.target.files && e.target.files[0]) {
+      var leser = new FileReader();
+      leser.onload = function () { setzeAlt(String(leser.result)); };
+      leser.readAsText(e.target.files[0]);
+    }
   });
 
   var aktuellAenderung = null;
@@ -676,9 +724,14 @@
       teileMappe();
     } else if (tu === "mappe-ansehen") {
       var mr = $("mappe-rahmen");
-      if (!Object.keys(S.seiten).some(function (k) { return S.seiten[k].code; })) { $("mappe-meldung").textContent = "Noch keine Seite gebaut."; return; }
+      if (!hatSeiten()) { $("mappe-meldung").textContent = "Noch keine Seite gebaut."; return; }
       mr.hidden = false; $("mappe-vorschau").srcdoc = mappeHtml();
       mr.classList.add("vollbild"); document.body.classList.add("vollbild");
+    } else if (tu === "alt-browser") {
+      setzeAlt(altImBrowser());
+    } else if (tu === "alt-ansehen") {
+      $("alt-rahmen").hidden = false; $("alt-vorschau").srcdoc = mitFang(S.alt.code);
+      $("alt-rahmen").classList.add("vollbild"); document.body.classList.add("vollbild");
     } else if (tu === "zur-etappe") {
       waehleEtappe(Number(b.getAttribute("data-nr")), true); zeigeReiter("etappe", true);
     }
@@ -700,7 +753,8 @@
       var s = S.seiten[k];
       if (s.code || s.notiz.probe || s.notiz.fehler) seiten[k] = { code: s.code, notiz: s.notiz };
     });
-    return { werkstatt: "seiten", version: 1, klasse: D.klasse, spitzname: S.spitzname || "", stil: S.stil || null, farbe: S.farbe || null, seiten: seiten };
+    return { werkstatt: "seiten", version: 1, klasse: D.klasse, spitzname: S.spitzname || "", stil: S.stil || null, farbe: S.farbe || null, seiten: seiten,
+      alt: altDa() ? { code: S.alt.code, etappen: D.altmappe } : null };
   }
   function mappeHtml() {
     var daten = mappeDaten();
@@ -708,10 +762,12 @@
     var nrs = Object.keys(daten.seiten).map(Number).sort(function (a, b) { return a - b; });
     var titelVon = function (nr) { var e = etappeNr(nr); return e ? e.titel : "Etappe " + nr; };
     var name = esc(S.spitzname || "Spitzname fehlt");
-    var tabs = nrs.filter(function (n) { return daten.seiten[n].code; }).map(function (n) {
+    var altTitel = daten.alt ? altText() + ": alte Mappe" : "";
+    var tabs = (daten.alt ? '<button type="button" data-zeige="alt">' + esc(altTitel) + "</button>" : "") + nrs.filter(function (n) { return daten.seiten[n].code; }).map(function (n) {
       return '<button type="button" data-zeige="s' + n + '">' + n + ". " + esc(titelVon(n)) + "</button>";
     }).join("") + '<button type="button" data-zeige="logbuch">Logbuch</button>';
-    var teile = nrs.filter(function (n) { return daten.seiten[n].code; }).map(function (n) {
+    var teile = (daten.alt ? '<section id="alt" hidden><h2>' + esc(altTitel) + '</h2><iframe title="Alte Mappe" sandbox="allow-scripts allow-modals" srcdoc="' +
+      esc(daten.alt.code) + '"></iframe></section>' : "") + nrs.filter(function (n) { return daten.seiten[n].code; }).map(function (n) {
       return '<section id="s' + n + '" hidden><h2>Etappe ' + n + ": " + esc(titelVon(n)) + '</h2><iframe title="Etappe ' + n + '" sandbox="allow-scripts allow-modals" srcdoc="' +
         esc(daten.seiten[n].code) + '"></iframe></section>';
     }).join("");
@@ -749,7 +805,7 @@
     return "mappe_" + (D.klasse || "ki") + "_" + d.getFullYear() + "-" + zwei(d.getMonth() + 1) + "-" + zwei(d.getDate()) + ".html";
   }
   function mappeMelden(t) { var m = $("mappe-meldung"); if (m) m.textContent = t; var n = $("meldung"); if (n && aktiverReiter === "etappe") n.textContent = t; }
-  function hatSeiten() { return Object.keys(S.seiten).some(function (k) { return S.seiten[k].code; }); }
+  function hatSeiten() { return altDa() || Object.keys(S.seiten).some(function (k) { return S.seiten[k].code; }); }
   function speichereMappe() {
     if (!hatSeiten()) { mappeMelden("Noch keine Seite gebaut. Es gibt nichts zu speichern."); return; }
     var blob = new Blob([mappeHtml()], { type: "text/html" });
@@ -785,10 +841,16 @@
           S.seiten[k] = { code: x.code || "", versionen: [], notiz: { prompt: (x.notiz || {}).prompt || "", probe: (x.notiz || {}).probe || "", ok: !!(x.notiz || {}).ok, fehler: (x.notiz || {}).fehler || "" } };
         });
         S.spitzname = d.spitzname || ""; if (d.stil) S.stil = d.stil; if (d.farbe) S.farbe = d.farbe;
+        S.alt = d.alt && d.alt.code ? { code: d.alt.code, zeit: Date.now() } : null;
         S.gesichert = Date.now(); S.geaendert = S.gesichert; sichere();
         $("spitzname").value = S.spitzname;
         zeigeMappe(); zeigeEtappe(); zeigeSicherHinweis();
         mappeMelden("Mappe geladen: " + Object.keys(S.seiten).length + " Etappen.");
+      } else if (D.altmappe && /BEREICH: WERKZEUGE/.test(text)) {
+        if (!confirm("Das ist deine alte Mappe aus der KI-Werkstatt. Soll sie deine Seite für " + altText() + " werden?")) return;
+        setzeAlt(text);
+        mappeMelden("Alte Mappe übernommen. Sie zählt als Seite für " + altText() + ".");
+        zeigeMappe();
       } else if (/<html/i.test(text)) {
         if (!confirm("Diese Datei ist eine einzelne Seite. Soll sie die Seite von Etappe " + aktuell + " werden?")) return;
         zeigeReiter("etappe", true);
