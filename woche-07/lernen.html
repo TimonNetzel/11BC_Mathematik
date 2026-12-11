@@ -218,6 +218,7 @@ details.wb .wbs{margin:0;padding-left:20px}
 .hintbox.recap .m{margin:6px 0;font-size:15px}.hintbox.recap .sol{margin:6px 0;font-size:15px}.hintbox.recap .a{font-weight:800;color:var(--ok)}
 .empty{color:var(--muted);font-size:15px;padding:10px;border:2px dashed var(--line);border-radius:12px;text-align:center}
 .tip{font-size:14px;color:var(--muted)}
+.szene{margin:8px auto 10px;max-width:260px;background:#f6f8fb;border:2px solid var(--line);border-radius:12px;padding:6px 8px}.szene svg{display:block;width:100%;height:auto}.szene figcaption{font-size:13px;color:var(--muted);text-align:center;margin-top:2px}
 /* calc */
 .calc{display:grid;gap:10px}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#f4f7fa;border-radius:12px;padding:10px 12px;font-size:17px}
@@ -1075,9 +1076,9 @@ function prepLevels(){
       {type:'freigabe',code:regelCode(),title:'Weiter nach den Regeln',msg:'Lest die vier Regeln. Wenn alles klar ist, nennt eure Lehrkraft den <b>Freigabecode</b>.'}])})}
   // CONFIG.aufwaermen='hinten': das Aufwärmen steht nicht vor dem Einstieg, sondern als freiwillige Wiederholung nach dem Quiz (warmHinten)
   if(!PRAK()&&CONFIG.aufwaermen!=='hinten'&&typeof AUFWAERMEN!=='undefined'&&AUFWAERMEN&&AUFWAERMEN.length){const A=AUFWAERMEN,L0=LEVELS[0];
-    out.push({title:'Aufwärmen',tag:'Wiederholung',sub:`${A.length} kurze Fragen aus den letzten Wochen`,badge:'🔥 Aufgewärmt',num:'🔥',icon:'🔥',hour:L0.hour,short:'Aufwärmen',roadH:L0.roadH||'Start',warm:true,
-      steps:A.map((q,k)=>Object.assign({type:'mcq',title:`Aufwärmen ${k+1}/${A.length}`+(q.woche!=null?(typeof q.woche==='number'?` · aus Woche ${q.woche}`:` · ${q.woche}`):''),hints:[]},q,
-        k===0&&!q.text?{text:'Drei kurze Fragen aus den letzten Wochen zum Warmwerden. Du kannst das Aufwärmen auch auslassen und gleich mit dem Einstieg anfangen.'}:{}))})}
+    out.push({title:'Aufwärmen',tag:'Wiederholung',sub:A.length===1?'Eine kurze Frage aus früheren Etappen':`${A.length} kurze Fragen aus früheren Etappen`,badge:'🔥 Aufgewärmt',num:'🔥',icon:'🔥',hour:L0.hour,short:'Aufwärmen',roadH:L0.roadH||'Start',warm:true,
+      steps:A.map((q,k)=>Object.assign({type:'mcq',title:`Aufwärmen ${k+1}/${A.length}`+(q.woche!=null?(typeof q.woche==='number'?` · aus Etappe ${q.woche}`:` · ${q.woche}`):''),hints:[]},q,
+        k===0&&!q.text?{text:`${A.length===1?'Eine kurze Frage':(A.length===2?'Zwei':A.length)+' kurze Fragen'} aus früheren Etappen zum Warmwerden. ${G('Wenn die Lehrkraft sagt, dass ihr heute ohne Aufwärmen startet, tippe oben auf „Aufwärmen überspringen“.','Wenn die Lehrkraft sagt, dass heute ohne Aufwärmen gestartet wird, tippen Sie oben auf „Aufwärmen überspringen“.')}`}:{}))})}
   // Vorher-Ampel nur einmal je Lernabschnitt (Level bis zum nächsten Gegner): Das erste Level fragt die Sätze aller Level des Abschnitts ab.
   // Deshalb stehen alle Ich-kann-Sätze eines Abschnitts in Alltagssprache, ohne die Fachbegriffe des Abschnitts.
   {let g=[];const zu=()=>{g.forEach((L,k)=>{L._ikVor=k===0?g.slice():null});g=[]};LEVELS.forEach(L=>{if(L.boss||L.final||L.quiz)zu();else if(ikOn(L)&&!L.partner)g.push(L)});zu()}   // Partner-Etappe: nur nachher (Teamarbeit lässt sich vorher nicht einschätzen)
@@ -1152,7 +1153,7 @@ function bindLeiste(root){const b=$('#pLeiste',root);if(b)b.onclick=openPlan}
 const ni=i=>ORIG.length&&ORIG[i]!=null?ORIG[i]:i;   // ursprünglicher Index → aktueller Index
 
 /* ---------- Navigation ---------- */
-let cur=null,ctx=null,timers=[];
+let cur=null,ctx=null,timers=[],trZiel=null;   // trZiel: Verfahren, mit dem der Trainingsraum startet (Knopf im Exit-Ergebnis)
 function clearTimers(){timers.forEach(t=>clearInterval(t));timers=[]}
 // isOpen: aktuelle Indizes (Engine). levelOpen: ursprüngliche Indizes aus content.js (z. B. levelOpen(4) in DATA()).
 function isOpen(i){if(state.teacher||FREI||i===0)return true;
@@ -1347,6 +1348,7 @@ function renderStep(){
   next.textContent=cur.si===L.steps.length-1?(L.boss?G('Gegner besiegen ⚔️','Prüfauftrag abschließen'):'Abschließen 🏁'):'Weiter ▶';
   const back=$('#bBack');back.disabled=cur.si===0;back.classList.toggle('hidden',!!L.quiz&&cur.si>0);
   $('#bHint').classList.toggle('hidden',!ctx.plan.length);$('#bHint').textContent=hintLabel();
+  if(L.warm&&!L.opt&&!state.done[cur.li]){const sk=document.createElement('button');sk.className='btn sec warmskip';sk.style.cssText='width:100%;margin-bottom:10px';sk.textContent=G('⏭ Aufwärmen überspringen','Aufwärmen überspringen');sk.onclick=()=>openLevel(einIdx(),0);box.appendChild(sk)}   // überspringen, wenn die Lehrkraft heute ohne Wiederholung startet
   const card=document.createElement('div');card.className='card';box.appendChild(card);
   if(S.type==='info'){card.innerHTML=(typeof S.html==='function'?S.html():S.html||'')+blattTag(S,L,cur.si);if(S.mount)S.mount(card);solved(true);
     if(bossFree(cur.li)&&cur.si===0){const li=cur.li,T=L.steps.map((x,i)=>({x,i})).filter(o=>o.x.type!=='info');
@@ -1724,6 +1726,20 @@ SKIZZE.plot=o=>{o=o||{};const X=x=>16+x*9.6,Y=y=>80-y*7.2;let s=`<path d="M16 82
 // Blatt mit Zeilen (Brief, Bericht, Protokoll); inner wird oben auf dem Blatt eingesetzt
 SKIZZE.blatt=(inner,o)=>{o=o||{};const n=o.zeilen==null?3:o.zeilen;let s=`<path d="M28 4h50l16 16v66H28z" fill="#fff" stroke-width="2"/><path d="M78 4v16h16" stroke-width="2"/>`+(inner||'');
   for(let k=0;k<n;k++){const y=86-8-(n-1-k)*9;s+=`<path d="M36 ${y}h${k===n-1?30:50}" stroke="#8a97a8" stroke-width="3"/>`}return SKIZZE(s,o)};
+/* Szenenbild für den Einstieg (viewBox 160 × 90, Boden bei y = 80): zeigt die Situation des Textes in einem kleinen Bild, damit das Auge mitliest.
+   SZENE(inner,{aria,unter}) rahmt das Bild, unter ist eine kurze Bildunterschrift. Bausteine liefern SVG-Teile für inner:
+   SZENE.boden(), SZENE.person(x,{arm:'hoch'|'vorn'|'',farbe}), SZENE.bogen(x1,x2,hoehe,{farbe,strich,y1}) (y1 = Starthöhe, z. B. 46 für die Hand), SZENE.frage(x,y), SZENE.pfeil(x1,y1,x2,y2),
+   SZENE.text(x,y,t,{farbe,gr}), SZENE.ding(x,{w,h,farbe}) (Kiste, Gerät, Haus als Rechteck auf dem Boden). Eigene SVG-Teile sind erlaubt. */
+function SZENE(inner,o){o=o||{};return `<figure class="szene">${SKIZZE(inner,{w:160,h:90,aria:o.aria||'Bild zur Situation'})}${o.unter?`<figcaption>${o.unter}</figcaption>`:''}</figure>`}
+SZENE.boden=()=>`<path d="M4 80h152" stroke="#8a97a8" stroke-width="2"/>`;
+SZENE.person=(x,o)=>{o=o||{};const f=o.farbe||'#132033',arm=o.arm==='hoch'?`<path d="M${x} 56l9-12M${x} 56l-8 6"/>`:o.arm==='vorn'?`<path d="M${x} 56l10 2M${x} 56l-8 6"/>`:`<path d="M${x} 56l7 8M${x} 56l-7 8"/>`;
+  return `<g stroke="${f}" stroke-width="2.5"><circle cx="${x}" cy="45" r="5" fill="#fff"/><path d="M${x} 50v16M${x} 66l-6 14M${x} 66l6 14"/>${arm}</g>`};
+SZENE.bogen=(x1,x2,h,o)=>{o=o||{};const m=(x1+x2)/2,y=80-2*h,y1=o.y1==null?80:o.y1;return `<path d="M${x1} ${y1}Q${m} ${y} ${x2} 80" stroke="${o.farbe||'#5b3fc4'}" stroke-width="2.5"${o.strich===false?'':' stroke-dasharray="5 4"'}/>`};
+SZENE.frage=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#fde3d3" stroke="#c2410c" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c" stroke="none">?</text>`;
+SZENE.pfeil=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),p=(d,w)=>`${(x2-d*Math.cos(a)+w*Math.sin(a)).toFixed(1)} ${(y2-d*Math.sin(a)-w*Math.cos(a)).toFixed(1)}`;
+  return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#c2410c" stroke-width="2"/><path d="M${x2} ${y2}L${p(7,4)}L${p(7,-4)}z" fill="#c2410c" stroke="none"/>`};
+SZENE.text=(x,y,t,o)=>{o=o||{};return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${o.gr||9}" font-weight="700" fill="${o.farbe||'#132033'}" stroke="none">${t}</text>`};
+SZENE.ding=(x,o)=>{o=o||{};const w=o.w||20,h=o.h||16;return `<rect x="${x-w/2}" y="${80-h}" width="${w}" height="${h}" rx="2" fill="${o.farbe||'#e3e9f1'}" stroke-width="2"/>`};
 // Tabelle mit z Zeilen und s Spalten
 SKIZZE.tabelle=(z,sp,o)=>{z=z||4;sp=sp||2;const w=88,h=70,x0=16,y0=10;let s=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/><rect x="${x0}" y="${y0}" width="${w}" height="${h/z}" fill="#e3e9f1"/>`;
   for(let k=1;k<z;k++)s+=`<path d="M${x0} ${y0+k*h/z}h${w}" stroke-width="2"/>`;for(let k=1;k<sp;k++)s+=`<path d="M${x0+k*w/sp} ${y0}v${h}" stroke-width="2"/>`;return SKIZZE(s,o)};
@@ -2132,12 +2148,14 @@ const W={
   const fertig=()=>{if(A.some((x,i)=>!E.w[i]))return;state.exit=E;save();
     const r=A.filter((x,i)=>E.w[i]==='r').length,amp=exitAmpel(),g=amp.length?amp.filter(a=>a==='g').length/amp.length:0,quote=r/A.length;
     const offen=A.filter((x,i)=>E.w[i]!=='r');
-    const tipp=offen.map(x=>`<li>${x.kurz?val(x.kurz)+': ':''}${[x.ueben?'Üben ('+x.ueben+')':'',x.training?'Trainingsraum „'+x.training+'“':''].filter(Boolean).join(' oder ')||'Lösung genau lesen und die Aufgabe noch einmal rechnen'}</li>`).join('');
+    const tri=LEVELS.findIndex(L=>L.training);
+    const tipp=offen.map((x,k)=>`<li>${x.kurz?val(x.kurz)+': ':''}${[x.ueben?'Üben ('+x.ueben+')':'',x.training?'Trainingsraum „'+x.training+'“':''].filter(Boolean).join(' oder ')||'Lösung genau lesen und die Aufgabe noch einmal rechnen'}${x.training&&tri>=0?`<br><button class="chip trgo" data-k="${k}" style="margin-top:6px">${G('🏋️ ','')}Jetzt trainieren: ${x.training}</button>`:''}</li>`).join('');
     fb.className='fb ok';fb.innerHTML=`<b>${r} von ${A.length} richtig.</b> ${G('Zeig','Zeigen Sie')} das gleich per Handzeichen.`+
       (offen.length?`<div class="newterms ueb"><b>📝 Damit ${G('übst du','üben Sie')} jetzt zuerst:</b><ul style="margin:4px 0 0">${tipp}</ul></div>`:`<div class="newterms ueb"><b>💪 Alles richtig.</b> Im Üben ${G('kannst du','können Sie')} gleich AFB III, Bonus oder den Trainingsraum wählen.</div>`)+
       (amp.length?(g>=.5&&quote<.67?`<p class="abgl warn">${G('⚠️ ','')}<b>Gegenprobe:</b> ${G('Deine','Ihre')} Ich-kann-Ampel war überwiegend grün, im Exit-Ticket ${G('hattest du','hatten Sie')} weniger als zwei Drittel richtig. Das ist nach ein paar Tagen normal. Genau dafür ist das Üben da.</p>`
         :g<.5&&quote>=.67?`<p class="abgl gut">${G('💡 ','')}<b>Gegenprobe:</b> Das Exit-Ticket lief besser als ${G('deine','Ihre')} Ampel. ${G('Du kannst','Sie können')} mehr, als ${G('du denkst','Sie denken')}.</p>`
         :`<p class="abgl gut"><b>Gegenprobe:</b> Ampel und Exit-Ticket passen zusammen.</p>`):'');
+    $$('.trgo',fb).forEach(b=>b.onclick=()=>{trZiel=offen[+b.dataset.k].training;openLevel(tri,LEVELS[tri].steps.findIndex(s=>s.type==='training'))});
     if(!ctx.solved)solved(false,5*r)};
   $$('.dbtns',c).forEach(d=>d.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+d.dataset.i;E.w[i]=b.dataset.w;
     $$('[data-w]',d).forEach(x=>x.classList.toggle('ok',x===b));fertig()}));
@@ -2147,7 +2165,7 @@ const W={
  // Freiwillig: Weiter ist sofort frei. „Verfahren sitzt“ nach ziel (Standard 3) Aufgaben in Folge beim ersten Versuch ohne „Lösung zeigen“.
  training:(c,S,api)=>{const V=S.verfahren||[],ZIEL=S.ziel||3;if(!state.tr)state.tr={};const T=state.tr,st=id=>T[id]||(T[id]={n:0,ok:0,serie:0,sitzt:0});
   $('#bNext').disabled=false;state.solved[ctx.key]=1;state.maxStep[cur.li]=Math.max(state.maxStep[cur.li]||0,cur.si+1);save();
-  let wahl=null;const kopf=document.createElement('div'),feld=document.createElement('div');c.appendChild(kopf);c.appendChild(feld);
+  let wahl=null;if(trZiel){const v=V.find(x=>x.name===trZiel);if(v)wahl=v.id;trZiel=null}const kopf=document.createElement('div'),feld=document.createElement('div');c.appendChild(kopf);c.appendChild(feld);
   const zeigKopf=()=>{const n=V.reduce((a,v)=>a+st(v.id).n,0);
     kopf.innerHTML=`<div class="merke"><b>${G('🏋️ ','')}Trainingsraum:</b> Aufgaben mit immer neuen Zahlen. Wenn ${G('du','Sie')} ${ZIEL} Aufgaben eines Verfahrens nacheinander beim ersten Versuch ${G('löst','lösen')}, sitzt das Verfahren. Das ist freiwillig. ${G('Du kannst','Sie können')} jederzeit auf „Weiter“ tippen.<br><b>Aufgaben gerechnet: ${n}</b></div>
      <div class="wahlb trw"><button class="chip ${wahl==null?'sel':''}" data-v="">🔀 Gemischt</button>${V.map(v=>{const s=st(v.id);return `<button class="chip ${wahl===v.id?'sel':''}" data-v="${v.id}">${s.sitzt?'✅ ':''}${v.name} <small>${s.sitzt?'sitzt':s.serie+'/'+ZIEL}</small></button>`}).join('')}</div>`;
@@ -2509,6 +2527,10 @@ function NS_SCREEN(){const z=(n,a,b,rot)=>`<tr><td style="color:#5b6b80">${n}</t
   ${z(4,'Lösungen',K('x=2')+' und '+K('x=-18'))}
   ${z(5,'Ergebnis','„Der Ball landet 2 m vor mir.“')}</table></div>
   <p class="tip" style="margin:4px 0 0">x ist der Abstand vom Werfer in m, h die Höhe über dem Boden in m. Personen und Zahlen sind für den Unterricht erfunden.</p>`}
+/* Szenenbild im Einstieg: Ben wirft, Landepunkt unbekannt, Bens falsches Ergebnis als Markierung bei 2 m */
+const NS_SZENE=()=>SZENE(SZENE.boden()+SZENE.person(18,{arm:'hoch'})+SZENE.text(18,34,'Ben')+SZENE.bogen(27,146,32)+SZENE.frage(146,64)
+  +`<path d="M38 74v12" stroke="#c2410c" stroke-width="2"/>`+SZENE.text(38,72,'2 m?',{farbe:'#c2410c',gr:8}),
+  {aria:'Ben wirft einen Ball in hohem Bogen. Der Landepunkt ist unbekannt, Bens Tabelle sagt 2 m.',unter:'Bens Tabelle sagt 2 m. Passt das zum Wurf?'});
 function DATA(){return `<details class="given" open><summary>🖼️ Bens Screenshot</summary><div class="gb">${NS_SCREEN()}</div></details>`}
 
 /* ---------- Mini-Skizzen für den Plan ---------- */
@@ -2598,7 +2620,7 @@ const H1='Stunde 1 · 45 min';
 const LEVELS=[
 /* ===== 0 Einstieg ===== */
 {title:'Einstieg: Bens Rechnung',tag:'Einstieg',sub:'Wer sind wir? Was ist das Ziel? Wie erreichen wir es?',badge:'🧭 Auftrag geklärt',num:'🖼️',hour:H1,short:'Einstieg',steps:[
- {type:'info',html:()=>`<div class="newmail"><span class="dot"></span><b>Neu im AG-Chat</b>&nbsp;· Ben</div>${person('<p>„Wo landet mein Wurf? Ich habe eine halbe Stunde gerechnet. Laut Tabelle landet der Ball 2 m vor mir. Das kann doch nicht sein!“</p>',{name:'Ben',role:'Basketball-AG',ava:'⛹️'})}${NS_SCREEN()}
+ {type:'info',html:()=>`<div class="newmail"><span class="dot"></span><b>Neu im AG-Chat</b>&nbsp;· Ben</div>${person('<p>„Wo landet mein Wurf? Ich habe eine halbe Stunde gerechnet. Laut Tabelle landet der Ball 2 m vor mir. Das kann doch nicht sein!“</p>',{name:'Ben',role:'Basketball-AG',ava:'⛹️'})}${NS_SZENE()}${NS_SCREEN()}
    <div class="task"><b>Leitfrage:</b> Wo steckt der Fehler in Bens Screenshot? Gibt es einen schnelleren Weg zum Landepunkt?<br><b>Dein Auftrag:</b> Schau dir den Screenshot genau an. Danach klärt ihr gemeinsam in der Klasse: <b>Wer sind wir? Was ist das Ziel?</b> Dann plant ihr, <b>wie ihr es erreicht</b>. Den Screenshot findest du jederzeit unter 📂.</div>`},
  {type:'kette',title:'Frage 3: Wie erreichen wir das Ziel?',
   ziel:'Das Storyboard für das Erklärvideo schreiben',bild:()=>NS_PRODUKT(),
