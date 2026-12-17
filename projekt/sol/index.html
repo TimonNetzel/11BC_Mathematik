@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOL · Satz vom Nullprodukt · Vorschau 6</title><style>/* Latin Modern Math subset. Copyright 2012–2014 B. Jackowski, P. Strzelczyk, P. Pianowski (TeX Users Groups). Source https://ctan.org/pkg/lm-math
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SOL · Ein Wurf für die AG</title><style>/* Latin Modern Math subset. Copyright 2012–2014 B. Jackowski, P. Strzelczyk, P. Pianowski (TeX Users Groups). Source https://ctan.org/pkg/lm-math
 % This is a preliminary version (2006-09-30), barring acceptance from
 % the LaTeX Project Team and other feedback, of the GUST Font License.
 % (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
@@ -363,8 +363,66 @@ body.calcplatz main{padding-bottom:min(540px,76vh)}
  .deg{display:none}
 }
 @media print{.calcwin{display:none}}
+.atlas{max-width:900px;margin:auto}
+.maphead,.resources,.maptabs,.legend{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.maphead h1{margin:0;font-size:clamp(23px,3vw,32px)}
+.maphead .primary{padding:14px 22px}
+.maptabs{margin:16px 0 10px;gap:5px;border-radius:16px;background:#dce4ef;padding:5px}
+.maptabs button{flex:1;background:none;color:#273d5a;font-size:16px;padding:8px;display:block}
+.maptabs button[aria-pressed=true]{background:white;box-shadow:var(--sh);color:#ab390c}
+.maptabs small{display:block;font-weight:500;font-size:13px}
+.tip7{background:#fff;border-left:5px solid var(--blue);padding:11px 16px;border-radius:12px;margin-bottom:12px;font-size:16px}
+.land{position:relative;border-radius:24px;overflow:hidden;box-shadow:var(--sh);isolation:isolate}
+.terrain{position:absolute;width:100%;height:100%;inset:0;max-height:none;z-index:-1}
+.pin,.pin:hover,.pin:disabled{position:absolute;transform:translate(-50%,-40%);display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--nav);border:0;box-shadow:none;padding:0;opacity:1}
+.pin b{display:grid;place-items:center;width:51px;height:51px;font-size:21px;border-radius:50%;background:#ffe168;border:4px solid white;box-shadow:0 4px 0 #59482d,0 6px 12px #16342170}
+.pin span{background:#fffefa;padding:4px 12px;border-radius:13px;box-shadow:0 3px 4px #35473542;font-weight:750;white-space:nowrap;font-size:16px}
+.pin:disabled b{background:#d7deec;font-size:18px}
+.pin:disabled span{color:#465063;background:#eef2f6}
+.pin.rec b,.pin.rec span{background:#155caf;color:white}
+.pin.passed b{background:#087154;color:white}
+.pin.now b{outline:4px solid #ec5d14}
+.pin.now span{background:#b63600;color:white}
+.pin:not(:disabled):hover b{transform:translateY(-5px)}
+.legend{justify-content:center;gap:10px 22px;font-size:14px;font-weight:600;margin:14px 0}
+.resources a,dialog a{color:#14536d;font-weight:700}
+.scene,.graph7{display:block;width:100%;max-height:none;border-radius:12px}
+#canvas7{touch-action:none;cursor:crosshair;margin-top:12px;background:white}
+.measure{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0}
+.measure td,.measure th{border:1px solid #becddd;text-align:center;padding:6px}
+.measure th{background:#e8f4fc}
+.work{display:block;font-size:15px;font-weight:700;margin:12px 0;color:#204569}
+.work textarea{display:block;width:100%;font:17px/1.45 system-ui;color:#17233c;background:#fbfdff;border:1.5px solid #9db2cb;border-radius:10px;resize:vertical;padding:10px;margin-top:5px}
+.work textarea:focus{outline:3px solid #2e7fa6}
+#kit:has(#canvas7){width:min(800px,97vw)}
+.book:has(.scene){display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quote{padding:10px 14px;margin:9px 0}
+@media(max-width:780px){
+ .book:has(.scene){display:block}
+ .maptabs button{padding:7px 1px;font-size:14px}
+ .pin span{font-size:14px;padding:4px 8px}
+ .top .brand{display:none}
+ .top{justify-content:space-between;gap:3px}
+ .top .icons button,.top nav button{min-width:32px;font-size:13px;padding:5px 7px}
+}
+@media(max-width:470px){
+ .maphead .primary{width:100%}
+ .maphead h1{font-size:24px}
+ .legend{gap:7px;font-size:12px}
+ .top{padding:4px;flex-wrap:wrap}
+ .top nav{flex:1;justify-content:space-evenly}
+ .top nav button{font-size:12px;padding:6px}
+ .top .icons{gap:2px}
+ .top .icons button{min-width:30px}
+ .tip7{font-size:14px}
+}
+.measureline{font-size:clamp(12px,3vw,18px);padding:10px 0;border-top:2px solid #224163;text-align:center}
+
+.tooltitle{font-size:14px;padding-right:6px;vertical-align:middle}
+@media(max-width:850px){.tooltitle{display:none}}
+@media(max-width:380px){.top nav{gap:0}.top nav button{padding:4px}.top .icons button{min-width:28px;padding:4px}}
 </style>
-<body><header><div class="top"><div class="brand" id="brand"></div><nav id="menu" aria-label="Bereiche"></nav><div class="icons"><button aria-label="Werkzeuge" title="Werkzeuge" onclick="toolsOpen()">📂</button><button id="bCalc" aria-label="Taschenrechner" title="Taschenrechner" onclick="toggleCalc()">🧮</button><button title="Einstellungen und Sicherung" aria-label="Einstellungen und Sicherung" onclick="toolsOpen('settings')">⚙️</button></div></div></header>
+<body><header><div class="top"><div class="brand" id="brand"></div><nav id="menu" aria-label="Bereiche"></nav><div class="icons"><button aria-label="Werkzeuge" title="Werkzeuge" onclick="toolsOpen()">📂<span class="tooltitle"> Werkzeuge</span></button><button id="bCalc" aria-label="Taschenrechner" title="Taschenrechner" onclick="toggleCalc()">🧮</button><button title="Einstellungen und Sicherung" aria-label="Einstellungen und Sicherung" onclick="toolsOpen('settings')">⚙️</button></div></div></header>
 <main id="main" tabindex="-1"></main>
 <dialog id="plus" aria-label="Herausforderungen"></dialog><div class="calcwin hidden" id="calcWin" role="dialog" aria-label="Taschenrechner">
   <div class="cwh" id="cwh">🧮 <small>Rechner · zum Verschieben hier ziehen</small><button id="cwSci" aria-pressed="false" aria-label="Wissenschaftliche Tasten ein- oder ausblenden">wiss.</button><button id="cwx" aria-label="Rechner schließen">✕</button></div>
@@ -431,12 +489,12 @@ function watchMath(){
  const observer=new MutationObserver(changes=>{for(const r of changes)for(const n of r.addedNodes)if(n.isConnected)formatMath(n)});
  observer.observe(document.body,{childList:true,subtree:true})
 }
-const key='sol.11BC.ben.v6';
+const key='sol.11BC.ben.v7';
 const $=id=>document.getElementById(id);
 let s={},tab=0,active,showGraph=false,pos=0;
 try{s=JSON.parse(localStorage.getItem(key))||{}}catch{}
 function init(){
- s.seen??={};s.p??=0;s.page??='start';s.done??={};s.records??={};s.latest??={};s.queue??=[];s.mood??={};s.chosen??=[];s.fresh??={};s.turn??=0
+ s.notes??={};s.ink??=[];s.pins??={};s.seen??={};s.p??=0;s.page??='start';s.done??={};s.records??={};s.latest??={};s.queue??=[];s.mood??={};s.chosen??=[];s.fresh??={};s.turn??=0
 }
 init();
 function save(){
@@ -457,12 +515,8 @@ const right=(title,body='')=>'<h2>'+title+'</h2>'+body;
 const titleOf=p=>journey.flat()[p][0];
 const phaseMinutes=p=>phases.flat()[p][1];
 const offset=p=>p<4?0:4;
-function where(n,txt){
- const rects=n.length===2?[[4,10,19,22],[25,10,19,22],[4,34,40,13],[4,49,40,8],[4,59,40,5]]:n[0]==='2'?[[4,10,40,8],[4,20,40,18],[4,40,40,6],[4,48,40,7],[4,57,40,7]]:[[4,10,40,12],[4,24,40,12],[4,38,40,12],[4,52,40,12]];
- const idx=n==='00'?-1:Number(n.at(-1))-1;
- return `<div class="where"><svg viewBox="0 0 48 68" aria-hidden="true"><rect x="1" y="1" width="46" height="66" rx="3" fill="white" stroke="#99b8b1"/><path d="M5 6H31" stroke="#31817b" stroke-width="2"/>${rects.map(([x,y,w,h],j)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+(j===idx||idx===-1&&j<2?'#ffab57':'#dce9e5')+'"/>').join('')}</svg><span>${txt}</span></div>`
-}
-const paper=n=>where('0'+n,'Blatt 1, Feld 0'+n);
+function where(n,txt){return '<div class="where">'+txt+'</div>'}
+const paper=n=>where('0'+n,'Lernblatt · '+([1,3].includes(n)?'Vorderseite':'Rückseite')+' · 0'+n);
 function drawing(){return '<figure class="'+(showGraph?'expanded':'grid')+'">'+(showGraph?art('C'):gridOnly())+btn(showGraph?'Kurve ausblenden':'Kurve erkunden','toggleGraph()')+'</figure>'}
 function toggleGraph(){
  showGraph=!showGraph;
@@ -481,6 +535,7 @@ function leaveReview(){
  }
 }
 function navigate(n){
+ if(n===0&&s.p===1&&s.page==='advice'&&!s.done[1])return toRoute();
  if(n!==0)leaveReview();
  tab=n;
  if(n===1){delete s.viewHour;s.started=true;if(s.reviewing)tab=2}
@@ -490,13 +545,19 @@ function openPhase(p){
  if(p===s.p&&!s.done[p]&&!s.reviewing)return navigate(1);
  change(p)
 }
-function page(id){if(tab===1&&!s.lock)trail.push([s.p,s.page,s.path,s.round]);s.page=id;render()}
+function recordStep(){
+ if(tab===1&&s.p>=4&&!s.lock){
+  s.visited??={};s.visited[hour(s.p)+'-'+pathIndex()]=true
+ }
+}
+function page(id){if(['plan','solutions','balance','draw','exit','reflect'].includes(id))recordStep();if(tab===1&&!s.lock)trail.push([s.p,s.page,s.path,s.round]);s.page=id;render()}
 function complete(){
+ recordStep();
  delete s.viewHour;
  if(s.p===4){s.path=s.plan;s.round=0;delete s.firstPlus}
  s.done[s.p]=true;
  if(s.p===3||s.p===8){s.page='celebrate';render();return}
- s.p++;s.day=+(s.p>=4);s.page='start';render()
+ s.p++;s.day=+(s.p>=4);s.page='start';if(s.p===6){toMap(2);return}render()
 }
 function clearWeek(){
  if(confirm('Alle Einträge dieser Woche auf diesem Gerät löschen?')){s={};init();tab=0;render()}
@@ -504,9 +565,10 @@ function clearWeek(){
 function render(){
  closeCalc();
  active=null;showGraph=false;pos=0;
- $('menu').innerHTML=['Woche','Lernbuch','Lerncoach'].map((t,i)=>`<button aria-current="${i===tab}" onclick="navigate(${i})">${t}${i===2&&s.queue.length?' ('+s.queue.length+')':''}</button>`).join('');
+ $('menu').innerHTML=btn('Landkarte','navigate(0)')+'<button onclick="notebook()" '+(s.done[0]&&protectedStep()?'disabled':'')+'>Lernblatt</button><button onclick="navigate(2)" '+(!s.done[0]?'disabled':'')+'>Lerncoach'+(s.queue.length?' ('+s.queue.length+')':'')+'</button>';
+ $('menu').children[tab===2?2:0].setAttribute('aria-current',tab!==1);
  $('main').innerHTML=tab===0?overview():tab===1?progress()+boundaries()+lesson():coach();
- prepareView();
+ prepareView();restoreFields($('main'));
  save();$('main').focus({preventScroll:true});window.scrollTo(0,0)
 }
 function state(id){return s.records[id]??={tries:0}}
@@ -536,12 +598,16 @@ function task(id,after,extra=''){
  active={id,q,after};
  const left=head(q.tag||topics[q.i],q.name,q.context||'')+(q.term?math(q.term):'')+(q.ben?drawing():'')+(q.extra||'');
  let info=q.sheet||'';
- if(!s.reviewing&&s.p===5&&!info)info=where('2.2','Blatt 2, Aufgabe 2 · Heft');
- if(!s.reviewing&&s.p===5&&s.page==='proof') info+=note('Gegenprobe · Rechne zuerst allein im Heft.');
+ if(id==='recall')info+=field('recall','Formuliere die Regel. Begründe dein Urteil zu Bens Division.');
+ if(s.p===5&&!s.reviewing)info+=s.page==='proof'?field('proof'+q.i,'Mein Rechenweg und meine Begründung',3):trainingField(q.i,id);
+ if(s.p===2&&q.ben)info+=field('ben','Meine Rechnung',3);
+ if(s.reviewing)info+=field('review'+id,'Meine Rechnung');
+
+ if(!s.reviewing&&s.p===5&&s.page==='proof') info+=note('Gegenprobe · Rechne zuerst allein.');
  if(!s.reviewing&&s.p===5&&s.page==='further'&&s.seen[q.i]&&!a.tries)a.help=true;
  const meta=line(s.reviewing?'Wiederholung':q.step||topics[q.i]);
  if(a.ok||a.parked){
-  return book(left,meta+right(a.ok?(id==='recall'?'Die Zahlen stimmen. Vergleiche dein Urteil auf Blatt 2.':q.i===4&&q.nums&&!q.opts?'Die Werte stimmen. Prüfe jetzt Bens Aussage.':'Das stimmt.'):'Im Lerncoach vorgemerkt.')+info+
+  return book(left,meta+right(a.ok?(id==='recall'?'Die Zahlen stimmen. Vergleiche jetzt dein Urteil.':q.i===4&&q.nums&&!q.opts?'Die Werte stimmen. Prüfe jetzt Bens Aussage.':'Das stimmt.'):'Im Lerncoach vorgemerkt.')+info+
    (a.ok?'<div class="good" role="status">'+q.solution+'</div>':'<p>Du kannst die Aufgabe später im Lerncoach wiederholen.</p>')+
    actions(primary(s.reviewing?'Zum Lerncoach':'Weiter →','proceed()'),!s.reviewing?extra:(a.ok?btn('Neue Aufgabe','startPractice('+q.i+')')+btn('Zum Lernweg','navigate(1)'):'')))
  }
@@ -549,7 +615,7 @@ function task(id,after,extra=''){
  const help=a.stage==='hint',retry=a.stage==='retry',failed=a.stage==='again';
  const options=q.opts?'<fieldset><legend>'+(q.nums?'Wähle die passende Begründung.':'Wähle eine Antwort.')+'</legend>'+q.opts.map((text,k)=>`<label class="option"><input type="radio" name="ans" value="${k}"><span>${text}</span></label>`).join('')+'</fieldset>':'';
  let inputs=q.nums?'<div class="row fields crow">'+(q.fields||['x₁','x₂']).map((t,i)=>`<label>${t} <input id="n${i}" type="text" autocomplete="off" inputmode="text" aria-label="${t}"></label>`).join('')+'</div><small>Dezimalzahlen und Brüche wie 3/4 sind möglich.</small>':'';
- const assessment=q.diag&&q.i<2&&s.mood[q.i]==null&&!a.tries;
+ const assessment=q.diag&&s.mood[q.i]==null&&!a.tries;
  const title=right('<span id="taskText">'+taskText(q)+'</span>',info);
  const solo=id==='exit'||id==='recall'||(!s.reviewing&&s.p===5&&s.page==='proof');
  const tip=a.tip||q.hint;
@@ -643,7 +709,7 @@ function number(raw){
  return Number(a[0])/Number(a[1]??1)
 }
 const phases=[
- [['Auftakt',5],['Selbstcheck',5],['Lernweg',25],['Sicherung',10]],
+ [['Auftakt',7],['Selbstcheck',5],['Lernweg',23],['Sicherung',10]],
  [['Wiedereinstieg',10],['Training',35],['Klausur und Vergleich',20],['Gutachten',12],['Abschluss',13]]
 ];
 const topics=['Regel verstehen','Nullstellen berechnen','Ausklammern','Flugbahn deuten','Aussagen beurteilen'];
@@ -671,16 +737,16 @@ const court=`<svg viewBox="0 0 520 266" preserveAspectRatio="xMaxYMax meet" aria
 <g transform="translate(294 212) rotate(-8)"><rect x="-55" y="-20" width="110" height="40" rx="9" fill="#fffdf2" stroke="#18354b" stroke-width="2.7"/><text y="7" text-anchor="middle" fill="#18354b" font-size="22" font-family="SOLMath,serif" font-style="italic" font-weight="bold">h(x) = 0</text></g></svg>`;
 const journey=[
  [
- ['Fragen finden','Lest den Chat. Schreibt beide Fragen auf das Lernblatt.','Blatt 1 und Stift','In beiden Spalten steht eine Frage.','Beginne mit „Wo …?“ und „Wie berechnen wir …?“'],
- ['Dich selbst einschätzen','Löse zuerst 1 und 2. Entscheide, welche Hilfe du brauchst.','Selbstcheck auf dem Gerät','Du kannst deinen Lernweg begründen.','Wenn du unsicher bist, starte mit dem Beispiel bei „Regel verstehen“.'],
- ['Deine Schulbuchseite','Beginne mit Feld 01. Erkläre ab Minute 30 den Nullfaktor und die Landung.','Blatt 1, Stift und Lineal','Du kannst die Landung mit einer Rechnung begründen.','Nutze zuerst die Tipps zum Ballwurf. Dann frage jemanden, wie du einen Wert prüfen kannst.'],
- ['Ergebnisse sichern','Ergänze Beispiel und Skizze an der Tafel. Schreibe Merksatz und Plan.','Dein Lernblatt und das Tafelbild','Dein Blatt ist vollständig und du weißt, was du als Nächstes übst.','Erkläre deinem Partner, warum ein einziger Nullfaktor reicht.']
+ ['Fragen finden','Was passt nicht zusammen? Formuliert eine Kontextfrage und eine mathematische Frage.','Lernblatt oder Eingabefelder'],
+ ['Selbstcheck','Schätze dich vor jeder der drei Aufgaben ein. Lies danach die Empfehlung.','Jeder arbeitet allein.'],
+ ['Deine Route','Wähle deinen Weg zum Spielfeld. Erkläre ab Minute 30 den Nullfaktor und die Landung.','Lernblatt oder Eingabefelder'],
+ ['Ergebnisse sichern','Ergänze die Skizze und das Beispiel. Schreibe deinen Merksatz und deinen Plan.','Lernblatt und Tafelbild']
  ],[
- ['Wissen abrufen','Rechne sieben Minuten aus dem Kopf. Prüfe danach deinen Plan.','Blatt 2, danach Blatt 1','Du hast beide Lösungen geprüft und einen Schwerpunkt gewählt.','Ziehe zuerst den gemeinsamen Faktor vor die Klammer.'],
- ['Gezielt trainieren','Begründe bei Minute 25 deine Wahl am Heft. Verbessere Feld 04. Ab Minute 40 folgt die Gegenprobe.','Blatt 2, Heft und Wahlstationen','Du kannst an einer zweiten Aufgabe zeigen, was du gelernt hast.','Öffne den Hinweis. Wechsle bei Bedarf die Station.'],
- ['Klausuraufgabe lösen','Arbeite 15 Minuten allein. Vergleiche ab Minute 60 fünf Minuten lang.','Blatt 3 und Stift, ohne Hilfen','Zu jedem Teil steht eine Rechnung oder Begründung auf Blatt 3.','Markiere offene Fragen für die Besprechung und gehe zum nächsten Teil.'],
- ['Fehlergutachten','Prüfe deine Karte (3 Min.). Schreibt ein Gutachten (6 Min.). Prüft eure Schulbuchseiten (3 Min.).','Karten A bis C und ein gemeinsamer Bogen','Alle können die beiden Aussagen beurteilen.','Vergleicht Messdaten, Term und Flugrichtung.'],
- ['Lösungen besprechen','Vergleicht eure Urteile. Rechne ab Minute 82 allein. Plane ab Minute 88 die Wiederholung.','Gutachten, Blatt 2 und Heft','Du hast die Landestelle begründet und einen nächsten Schritt festgelegt.','Prüfe, welche Nullstelle in Flugrichtung liegt.']
+ ['Abruf und Plan','Rechne sieben Minuten aus dem Kopf. Prüfe danach deinen Plan.','Zuerst ohne Hilfen'],
+ ['Gezielt trainieren','Begründe bei Minute 25 deine Wahl. Ergänze Feld 04. Ab Minute 40 folgt die Gegenprobe.','Wahltraining und Lernblatt'],
+ ['Klausurübung','Arbeiten Sie 15 Minuten allein. Vergleichen Sie ab Minute 60 Ihre Lösung.','Digitale Einzelarbeit ohne Hilfe'],
+ ['Fehlergutachten','Prüft beide Aussagen des Trainers.','Ein Gerät je Gutachten'],
+ ['Abschluss','Vergleicht eure Urteile. Rechne ab Minute 82 allein. Plane ab Minute 88 die Wiederholung.','Einzelwurf und Rückblick']
  ]];
 const ben='h(x) = −0,5(x + 1)(x − 4)';
 const checks=[
@@ -779,26 +845,26 @@ const cards=[
 const questions={};
 const explain=['Ein Produkt ist genau dann null, wenn mindestens ein Faktor null ist.','Bei 2 und −5 ergibt jeweils eine Klammer null.','3x(x − 4) = 0 liefert 0 und 4.','Nur 5 liegt rechts vom Abwurf.','Beide Faktoren haben dieselbe Nullstelle 3.'];
 checks.forEach(([name,term,opts,key,hint],i)=>{
- questions['d'+i]={i,name,diag:true,step:i<2?'Selbstcheck '+(i+1)+' von 2':'Gegenprobe '+(i-1)+' von 3',prompt:key===null?'Bestimme beide Lösungen.':term,term:key===null?term:'',...(key===null?{nums:opts}:{opts,key}),hint,solution:explain[i]}
+ questions['d'+i]={i,name,diag:true,step:[0,1,3].includes(i)?'Selbstcheck '+(i===3?3:i+1)+' von 3':'Gegenprobe '+(i-1)+' von 3',prompt:key===null?'Bestimme beide Lösungen.':term,term:key===null?term:'',...(key===null?{nums:opts}:{opts,key}),hint,solution:explain[i]}
 });
 questions.zero={i:0,name:'Produkt prüfen',context:'Kim multipliziert zwei Zahlen.',prompt:'Welches Produkt ist null?',opts:['3 · (−3)','0 · 8','1 · 1'],key:1,hint:'Gegenzahlen ergeben beim Addieren null. Hier multiplizierst du.',solution:'0 · 8 = 0. Die 8 darf stehen bleiben.'};
 questions.scene={i:0,name:'Vorzeichen prüfen',term:'(x − 6)(x + 2) = 0',prompt:'Ben tippt auf 6 und 2. Korrigiere seinen Tipp.',nums:[6,-2],hint:'Welche Zahl hebt die 2 in der zweiten Klammer auf?',solution:'Bei 6 und −2 ist das Produkt null.'};
 const benText='Ben wirft bei x = 0 nach rechts. Er tippt auf zwei Meter. Die Höhe h(x) und die Position x sind in Metern angegeben.';
 const common={name:'Wo landet Bens Ball?',context:benText,ben:true,term:ben,sheet:paper(1)};
-questions.roots={...common,i:1,step:'1 von 3 / Nullstellen',prompt:'Bestimme beide Nullstellen.',nums:[-1,4],hint:'Am Boden gilt h(x) = 0. Löse jede Klammer einzeln. Für welchen Wert gilt x + 1 = 0?',solution:'Die Nullstellen sind −1 und 4. Notiere beide Rechnungen auf Blatt 1.'};
+questions.roots={...common,i:1,step:'1 von 3 / Nullstellen',prompt:'Bestimme beide Nullstellen.',nums:[-1,4],hint:'Am Boden gilt h(x) = 0. Löse jede Klammer einzeln. Für welchen Wert gilt x + 1 = 0?',solution:'Die Nullstellen sind −1 und 4. Ergänze deine Rechnungen.'};
 questions.probe={...common,i:1,step:'2 von 3 / Probe',prompt:'Wie hoch ist der Ball nach zwei Metern?',nums:[3],fields:['Höhe in m'],hint:'Setze 2 für x ein. Achte auf das Minus vor dem Produkt und die negative zweite Klammer.',solution:'h(2) = −0,5 · 3 · (−2) = 3. Der Ball ist noch drei Meter hoch.'};
 questions.land={...common,i:3,step:'3 von 3 / Deutung',prompt:'Welche Erklärung passt zu Bens Wurf?',opts:['Der Ball landet nach 4 m. Nur diese Nullstelle liegt rechts vom Start.','Der Ball landet nach 4 m. Nullstellen sind immer positiv.','Die nächste Nullstelle zählt. Der Ball fliegt einen Meter.'],key:0,hint:'Zeichne am Abwurf einen Pfeil nach rechts. Welche Nullstelle liegt in dieser Richtung?',solution:'Die Stelle −1 liegt hinter Ben. Bei x = 4 ist die Höhe null. Schreibe Kim einen Antwortsatz.'};
 questions.maths={i:1,name:'Nullstellen finden',term:'f(x) = 0,5(x − 3)(x + 4)',prompt:'Bestimme die Nullstellen. Prüfe eine durch Einsetzen.',sheet:paper(2),nums:[3,-4],hint:'Die Zahl vor den Klammern ist ungleich null. Prüfe, wann eine Klammer null wird.',solution:'Die Lösungen sind 3 und −4. Die Probe ergibt f(−4) = 0,5 · (−7) · 0 = 0. Erkläre auf dem Blatt, warum dir die Faktorform hilft.'};
-questions.recall={i:2,name:'Aus dem Kopf',context:'Rechne zuerst ohne Vorlage. Ben teilt durch x. Welche Folge hat das?',prompt:'Löse die Gleichung. Beurteile Bens Schritt.',term:'4x² + 12x = 0',nums:[0,-3],sheet:where('2.1','Blatt 2, Aufgabe 1'),hint:'Ziehe 4x vor die Klammer. Wann ist schon dieser Faktor null?',solution:'4x(x + 3) = 0 liefert 0 und −3. Wer durch x teilt, schließt die Lösung 0 aus.'};
+questions.recall={i:2,name:'Aus dem Kopf',context:'Rechne zuerst ohne Vorlage. Ben teilt durch x. Welche Folge hat das?',prompt:'Löse die Gleichung. Beurteile Bens Schritt.',term:'4x² + 12x = 0',nums:[0,-3],sheet:where('2.1','Abruf'),hint:'Ziehe 4x vor die Klammer. Wann ist schon dieser Faktor null?',solution:'4x(x + 3) = 0 liefert 0 und −3. Wer durch x teilt, schließt die Lösung 0 aus.'};
 const launchReasons=['Beide Nullstellen liegen rechts vom Start.','Die größere Nullstelle gibt immer die Weite an.','Ich nehme die Stelle rechts vom Start. Davon ziehe ich die Startposition ab.'];
-questions.exit={i:3,name:'Der neue Wurf',context:transfer,term:finalTerm,prompt:'Bestimme die Landeposition und die Weite.',nums:[7,5],ordered:true,fields:['Position in m','Weite in m'],opts:launchReasons,key:2,sheet:where('2.5','Blatt 2, Aufgabe 5'),hint:'Trage beide Nullstellen und die Startmarke ein. Miss von dort aus nach rechts.',solution:'1 liegt hinter dem Start. Der Ball landet bei x = 7. Seine Weite beträgt 7 − 2 = 5 m.'};
+questions.exit={i:3,name:'Der neue Wurf',context:transfer,term:finalTerm,prompt:'Bestimme die Landeposition und die Weite.',nums:[7,5],ordered:true,fields:['Position in m','Weite in m'],opts:launchReasons,key:2,sheet:where('2.5','Einzelwurf'),hint:'Trage beide Nullstellen und die Startmarke ein. Miss von dort aus nach rechts.',solution:'1 liegt hinter dem Start. Der Ball landet bei x = 7. Seine Weite beträgt 7 − 2 = 5 m.'};
 const causes=['Teste, ob ein einziger Nullfaktor reicht.','Wie prüfst du eine Lösung direkt im Ausgangsterm?','Welche Zahl darf nie im Nenner stehen?','Zeichne die Flugrichtung ein.','Zähle verschiedene Werte nur einmal.'];
 for(let d=0;d<2;d++)(d?training:drills).forEach((pair,i)=>pair.forEach(([term,nums,hint,solution],j)=>{
  const id='u'+d+i+j;
  const title=topics[i],second=i===1&&j?(d?'Aus 2x − 7 = 0 folgt 2x = 7. Wodurch teilst du?':'Aus 2x − 6 = 0 folgt 2x = 6. Wodurch teilst du?'):i===2&&j?(d?'Versuche es mit 2x(2x + 5).':'Versuche es mit 2x(−2x + 3).'):causes[i];
  questions[id]={i,term,nums,solution:solution+(i===4&&j?' Zwei verschiedene Lösungen gibt es genau dann, wenn die linearen Faktoren verschiedene Nullstellen haben.':''),name:title,context:tasks[i],step:(d?'Training ':'Lernweg ')+'ABCDE'[i]+(j+1)+' / '+(j?'Gegenprobe':'Erster Versuch'),prompt:i===3?'Wie weit fliegt der Ball?':i===4?'Trage für jede Klammer einen Wert ein. Gleiche Werte sind erlaubt.':'Bestimme beide Lösungen.',
  fields:i===3?['Weite in m']:undefined,opts:j?reasons[i]:null,key:[1,0,2,1,+(nums[0]!==nums[1])][i],
- sheet:d?where('2.2','Blatt 2, Aufgabe 2. Rechne im Heft.'):'',hint,second,extra:detail('Was bedeutet „'+operators[i]+'“?',meanings[i])}
+ sheet:d?where('2.2','Training'):'',hint,second,extra:detail('Was bedeutet „'+operators[i]+'“?',meanings[i])}
 }));
 function makeFresh(i,turn){
  const n=(i===4?8:2)+turn%23,m=n+3,h=n+1,w=m+2;
@@ -814,24 +880,9 @@ function makeFresh(i,turn){
 function fresh(i){
  const id='r'+(++s.turn);s.fresh[id]=makeFresh(i,s.turn);resume(id)
 }
-const hours=['Verstehen','Üben','Anwenden'];
+const hours=['Entdecken','Üben','Anwenden'];
 const hour=p=>p<4?0:p<6?1:2;
-const windows=['0–5','5–10','10–35','35–45','0–10','10–45','45–65','65–77','77–90'];
-const building=['Fragen formulieren','Selbstcheck','Meine Schulbuchseite','Merkkasten und Plan','Abruf und Wahl','Training und Gegenprobe','Klausur und Vergleich','Fehlergutachten','Transfer und Rückblick'];
-function overview(){
- const p=s.p,h=s.viewHour??hour(s.page==='celebrate'&&p===3?4:p),done=Object.keys(s.done).length;
- const strip=hours.map((t,i)=>btn('<small>Stunde '+(i+1)+'</small>'+t,'s.viewHour='+i+';render()',h===i?'selected':'')).join('');
- const next=s.page==='celebrate'&&p===3?4:p;
- const rows=building.map((t,i)=>hour(i)!==h?'':'<button class="entry" onclick="openPhase('+i+')" aria-current="'+(i===next&&!s.done[i])+'"><strong class="'+(s.done[i]?'passed':'')+'">'+(s.done[i]?'✓':i+1)+'</strong><span><small class="tag">'+windows[i]+' MIN.</small>'+t+'<small>'+journey.flat()[i][1]+'</small></span></button>').join('');
- const stages=building.map((t,i)=>'<span class="'+(s.done[i]?'done':i===next?'now':'')+'" title="'+t+'"></span>').join('');
- return '<div class="home"><div class="hero"><div class="wrap"><div><div class="kicker">11BC · SOL 6 · Etappe 7</div><h1>Der Satz vom Nullprodukt</h1><p>Wie weit fliegt Bens Ball?</p><div class="stages">'+stages+'</div><p>'+done+' von 9 Stationen abgeschlossen</p>'+
- (done===9?primary('Zum Lerncoach','navigate(2)'):primary((s.started?'Weiter · ':'Start · ')+building[next]+' →',next===p?'navigate(1)':'openPhase(4)'))+'</div>'+court+'</div></div>'+
- '<div class="wrap"><div class="arc">'+strip+'</div><p class="muted">'+(h?'Doppelstunde · Zeit ab Beginn der Doppelstunde':'Einzelstunde · 45 Minuten')+'</p><div class="levels">'+rows+'</div>'+
- '<div class="mission"><b>'+['🏀 Dein Auftrag','🎯 Dein Plan','📝 Euer Gutachten'][h]+'</b><p>'+['Gestalte deine Schulbuchseite auf Blatt 1. Beginne mit Bens Wurf. Wähle selbst, wann du Hilfe brauchst.','Wähle dein Thema. Zeige bei Minute 25 an deiner Rechnung, wie du weiterlernen möchtest.','Prüft die Aussagen des Trainers. Verbessert eure Schulbuchseiten. Löse den letzten Wurf allein.'][h]+'</p>'+
- detail('Was ist neu bei SOL?', 'Du wählst deinen Lernweg. Gib Zahlen direkt ein. Für den Rechner wähle erst das Feld und dann das Rechnersymbol oben. Die Uhr der Lehrkraft gilt für alle. Offene Fehlversuche bleiben im Lerncoach. Du brauchst drei Blätter, ein Heft, einen Stift und ein Lineal.')+'</div>'+
- '<div class="papers"><a href="Lernblaetter.pdf">Lernblätter</a><a href="Laufplan.pdf">Laufplan</a><a href="Teamkarten.pdf">Teamkarten</a></div>'+
- actions(btn('📋 Mein Lernplan','navigate(2)'),star()+btn('🏋️ Trainingsraum','toolsOpen(&quot;gym&quot;)'))+'</div></div>'
-}
+const windows=['0–7','7–12','12–35','35–45','0–10','10–45','45–65','65–77','77–90'];
 const star=()=>btn('☆ Herausforderungen','explore()','star');
 const adventures=[
  ['Knobeln','Drei Parabeln','5 bis 8 Min.','Finde drei quadratische Funktionen mit den Nullstellen 2 und 5. Eine Parabel soll nach oben geöffnet sein. Eine andere soll durch (0 | −20) verlaufen. Was bleibt gleich?', 'Nutze a(x − 2)(x − 5). Am Punkt (0 | −20) gilt 10a = −20. Mögliche Vorfaktoren sind 1, −2 und 3. Die Nullstellen und die Symmetrieachse bei x = 3,5 bleiben gleich.'],
@@ -849,7 +900,7 @@ function explore(j=-1){
  const box=$('plus');
  const back=btn('Zurück zur Arbeit','document.getElementById(&quot;plus&quot;).close()');
  if(j<0){
-  box.innerHTML=head('Freiwillig · Heft oder Rückseite','Herausforderungen')+back+'<p>Wähle eine Aufgabe. Beim gemeinsamen Wechsel kannst du unterbrechen.</p>'+
+  box.innerHTML=head('Freiwillig · Denkaufgabe','Herausforderungen')+back+'<p>Wähle eine Aufgabe. Beim gemeinsamen Wechsel kannst du unterbrechen.</p>'+
    btn('Funktionslabor · Drei Termformen','explore(9)','linkrow')+adventures.map(([tag,t,time],k)=>btn((s.lastPlus===k?'Weiter · ':'')+tag+' / '+t+'<small>'+time+'</small>','explore('+k+')','linkrow')).join('')
  }else if(j===9){
   box.innerHTML=head('Funktionslabor','Drei Termformen')+actions(back,btn('Alle Aufgaben','explore()'))+lab();plot()
@@ -858,10 +909,10 @@ function explore(j=-1){
   const [tag,t,time,q,a]=adventures[j];
   box.innerHTML=head(tag+' · '+time,t)+actions(back,btn('Alle Aufgaben','explore()'))+'<p>'+q+'</p>'+
    (j===1?'<details><summary>Nach meiner Vermutung den Wurf zeigen</summary><label for="factor">Vorfaktor</label><input id="factor" type="range" min="-1" max="-0.1" step="0.1" value="'+(s.factor??-.5)+'" oninput="experiment()"><div id="flight" aria-live="polite"></div></details>':'')+
-   '<p>Halte deinen Beleg im Heft fest.</p>'+detail('Mit einem Beispiel vergleichen',a);
+   field('bonus'+j,'Mein Beleg')+detail('Mit einem Beispiel vergleichen',a);
   if(j===1)experiment()
  }
- if(!box.open)box.showModal();
+ restoreFields(box);if(!box.open)box.showModal();
  box.querySelector('button').focus();box.scrollTop=0
 }
 function experiment(){
@@ -884,13 +935,15 @@ function defer(){
  delete s.lock;delete s.reviewing
 }
 function change(p,id='start'){
+ if(p===6&&s.p===5&&tab===1){defer();s.p=6;s.page='start';return toMap(2)}
  defer();if(p===5&&s.p!==5){s.round=0;s.path=s.plan??suggest()}if(id==='balance')s.round=0;s.p=p;s.page=id;delete s.viewHour;tab=1;render()
 }
 function boundaries(){
  const p=s.p;
- if(s.page==='celebrate')return '';
+ if(!p||s.page==='celebrate')return '';
+ if(p===1)return s.page==='advice'?'':'<div class="switch"><small>Beim Signal der Lehrkraft</small>'+btn('Minute 12 · Zur Karte','toRoute()')+'</div>';
  const links=[
- ['5 · Zum Selbstcheck',1],['10 · Zu Blatt 1',2],['30 · Zum Austausch',2,'pair'],['41 · Zum Merkkasten',3,'memo'],['7 · Plan prüfen',4,'plan'],['25 · Zwischenbilanz',5,'balance'],['60 · Lösungen prüfen',6,'solutions'],['77 · Vergleichen',8],['82 · Einzelaufgabe',8,'exit']
+ ['7 · Selbstcheck',1],['12 · Zur Landkarte',2],['30 · Zum Austausch',2,'pair'],['42 · Zum Merksatz',3,'memo'],['7 · Plan prüfen',4,'plan'],['25 · Zwischenbilanz',5,'balance'],['60 · Lösungen prüfen',6,'solutions'],['77 · Vergleichen',8],['82 · Einzelaufgabe',8,'exit']
  ];
  let [txt,n,id='start']=links[p];
  if(p===2&&s.page==='pair')[txt,n,id]=['35 · Zur Sicherung',3,'start'];
@@ -901,8 +954,8 @@ function boundaries(){
  if(p===8&&['exit','checkexit'].includes(s.page))[txt,n,id]=['88 · Rückblick',8,'reflect'];
  if(p===3&&s.page!=='start'||p===8&&s.page==='reflect')return '';
  const jump=btn('Minute '+txt,"change("+n+",'"+id+"')");
- const sheet=p===2&&['zero','scene','u0','roots','land','probe','maths'].includes(s.page)?btn('Minute 18 · Zu Blatt 1',"change(2,'paper')"):'';
- const extra=(p===2&&s.page!=='pair'||p===5&&!['proof','result'].includes(s.page)||p===7||p===6&&s.page==='solutions')?star():'';
+ const sheet=p===2&&['zero','scene','u0','roots','land','probe','maths','verify','peak'].includes(s.page)?btn('Minute 18 · Spielfeld',"change(2,'paper')"):'';
+ const extra=(p===5&&!['proof','result'].includes(s.page)||p===7||p===6&&s.page==='solutions')?star():'';
  return '<div class="switch"><small>Beim Signal der Lehrkraft'+(s.lock?' · Offener Versuch bleibt im Lerncoach':'')+'</small>'+sheet+jump+extra+'</div>'
 }
 const repeats=[
@@ -944,17 +997,22 @@ const secondPlus=[
  ['Ein Tor ist 8 m breit. Die linke Seite steht bei x = −5. Finde eine passende Parabel mit einer Höhe von 3 m bei x = 0.', 'Rechts liegt x = 3. Ein passender Term ist h(x) = −0,2(x + 5)(x − 3).'],
  ['Finde zwei verschiedene lineare Faktoren mit der gemeinsamen Nullstelle −7. Begründe, warum ihr Produkt nur eine Nullstelle hat.', 'Beispiel (x + 7)(2x + 14). Beide Faktoren sind genau bei −7 null.']
 ];
+function trainingField(i,id){
+ const k='train'+i+'_'+id;
+ s.lastNote??={};s.lastNote[i]=k;
+ return field(k,'Mein Rechenweg und meine Begründung',3)
+}
 function trainingPage(id){
  const i=s.path??s.plan??suggest();s.path=i;
  const home=smallPage('start','Wahl ändern');
  const next=s.round?jumpPage('proof','Zur Gegenprobe →'):jumpPage('balance','Zur Zwischenbilanz →');
  const label=s.round?'Bis Minute 40':'Bis Minute 25';
- if(id==='balance')return chunk('Zwischenbilanz',where('2.2','Blatt 2, Aufgabe 2')+note(topics[i]+' · '+evidence(i))+'<p>Zeige im Heft auf die entscheidende Zeile. Sage deinem Partner „Hier … Deshalb …“</p><p>Bei Unsicherheit frage nach. Ergänze in Feld 04 einen typischen Fehler oder einen Sonderfall.</p>','Wie geht es weiter?',
+ if(id==='balance')return chunk('Zwischenbilanz',where('2.2','Training')+note(topics[i]+' · '+evidence(i))+field(s.lastNote?.[i]||'train'+i,'Mein Rechenweg')+'<p>Zeige auf die entscheidende Zeile. Sage deinem Partner „Hier … Deshalb …“</p><p>Bei Unsicherheit frage nach. Ergänze in Feld 04 einen typischen Fehler oder einen Sonderfall.</p>'+field('pitfall','04 · Fehler oder Sonderfall'),'Wie geht es weiter?',
  ['Mir fehlt der Ansatz · Beispiel ansehen','Ich mache noch Fehler · Weiter üben','Ich kann es erklären · Thema wechseln','Ich kann es erklären · Vertiefen'].map((t,j)=>btn(t,'secondRound('+j+')','linkrow')).join(''));
  if(id==='switch')return chunk('Neu wählen',note('Bisher · '+topics[i]),'Welcher Schritt fehlt dir?',topics.map((t,j)=>j===i?'':btn(t,'s.path='+j+';page(&quot;start&quot;)','linkrow')).join(''));
  if(id==='example'||id==='alternate'){
   const [term,hint,answer]=id==='example'?examples[i]:[drills[i][1][0],drills[i][1][2],drills[i][1][3]];
-  return chunk(topics[i],math(term)+(i===3&&id==='alternate'?'Start bei 0 nach rechts.':'')+'<p>'+hint+'</p>','Probiere den ersten Schritt',where('2.2','Blatt 2, Aufgabe 2 · Heft')+(id==='example'?gap(i):'')+'<details ontoggle="if(this.open){s.seen['+i+']=true;save()}"><summary>Rechenweg ansehen</summary><div class="hint">'+answer+'</div></details>'+actions(jumpPage('practice','Selbst üben'),home))
+  return chunk(topics[i],math(term)+(i===3&&id==='alternate'?'Start bei 0 nach rechts.':'')+'<p>'+hint+'</p>','Probiere den ersten Schritt',where('2.2','Training')+(id==='example'?gap(i):'')+'<details ontoggle="if(this.open){s.seen['+i+']=true;save()}"><summary>Rechenweg ansehen</summary><div class="hint">'+answer+'</div></details>'+actions(jumpPage('practice','Selbst üben'),home))
  }
  if(id==='practice'||id==='further'){
   let qid=(id==='practice'?'u1':'u0')+i+'0';
@@ -965,9 +1023,9 @@ function trainingPage(id){
  if(id==='challenge'&&!s.round)s.firstPlus=i;
  if(id==='exam'||id==='challenge'){
   const [q,a]=id==='exam'?examPractice[i]:s.round&&s.firstPlus===i?secondPlus[i]:more[i];
-  return chunk(topics[i],'<p>'+q+'</p>',id==='exam'?'Klausurtraining':'Herausforderung',where('2.2','Blatt 2, Aufgabe 2 · Heft')+detail('Lösung vergleichen',a)+actions(next,home))
+  return chunk(topics[i],'<p>'+q+'</p>',id==='exam'?'Klausurtraining':'Herausforderung',trainingField(i,id+(s.round&&s.firstPlus===i?'Next':''))+detail('Lösung vergleichen',a)+actions(next,home))
  }
- if(id==='compare')return chunk('Prüfe deinen Weg',guides[i],'Was kannst du erklären?', '<p>Begründe einen Rechenschritt im Heft.</p>'+actions(next,home));
+ if(id==='compare')return chunk('Prüfe deinen Weg',guides[i],'Was kannst du erklären?', field(s.lastNote?.[i]||'train'+i,'Begründe deinen Rechenschritt',3)+actions(next,home));
  if(id==='proof'){
   const qid='u1'+i+'1';
   return task(qid,()=>page('result'))
@@ -975,11 +1033,11 @@ function trainingPage(id){
  if(id==='result'){
   const check=s.latest[i]?.id==='u1'+i+'1'&&s.latest[i].score===2?
    '<p><label><input type="checkbox" '+(s.explained?.[i]===s.latest[i].id?'checked':'')+' onchange="markExplanation(this.checked)"> Ich habe die neue Aufgabe ohne Vorlage erklärt.</label></p>':'';
-  return chunk('Deine Gegenprobe',note(topics[i]+' · '+evidence(i)),'Welche Stelle war entscheidend?','<p>Erkläre sie ohne Vorlage. Halte eine offene Frage im Heft fest.</p>'+check+finishPhase('Ab Minute 45 zur Klausur →'))
+  return chunk('Deine Gegenprobe',note(topics[i]+' · '+evidence(i)),'Welche Stelle war entscheidend?','<p>Erkläre sie ohne Vorlage. Halte eine offene Frage im Eingabefeld fest.</p>'+field('open'+i,'Offene Frage')+check+finishPhase('Ab Minute 45 zur Klausur →'))
  }
  const opts=[['Mit Beispiel','example'],['Selbstständig üben',s.records['u1'+i+'0']?.ok?'further':'practice'],['Klausurtraining','exam'],['Vertiefen und verallgemeinern','challenge']];
  const rec=s.latest[i]?.score===2?3:s.latest[i]?.score===0||s.mood[i]===0?0:1;
- return chunk(label,where('2.2','Blatt 2, Aufgabe 2 · Heft')+topicMenu()+note(plans[i])+'<p>Letzter Stand · '+evidence(i)+'</p><p>'+ (s.round?'Ab Minute 40 folgt deine Gegenprobe ohne Hilfe.':'Kannst du den Schritt erklären? Dann kannst du sofort vertiefen. Bei Minute 25 prüfst du deine Wahl.')+'</p>',
+ return chunk(label,where('2.2','Training')+topicMenu()+note(plans[i])+'<p>Letzter Stand · '+evidence(i)+'</p><p>'+ (s.round?'Ab Minute 40 folgt deine Gegenprobe ohne Hilfe.':'Kannst du den Schritt erklären? Dann kannst du sofort vertiefen. Bei Minute 25 prüfst du deine Wahl.')+'</p>',
  'Wie möchtest du üben?',opts.map(([t,k],j)=>btn(t+(j===rec?' · Vorschlag':''),"page('"+k+"')",'linkrow')).join('')+actions(next,toolLink('🔎 Fehlersuche','fault')+toolLink('🏋️ Trainingsraum','gym')))
 }
 function secondRound(j){
@@ -1110,6 +1168,7 @@ calcInit();return toggleCalc
 const trail=[];
 function closeCalc(){if(!$('calcWin').classList.contains('hidden'))$('cwx').click()}
 function protectedStep(){
+ if(!s.done[0])return true;
  if(tab!==1||s.reviewing)return false;
  return s.p===6&&s.page!=='solutions'||s.p===4&&s.page==='start'&&!state('recall').tries||
  s.p===5&&s.page==='proof'&&(!active||!state(active.id).tries)||s.p===8&&['exit','checkexit'].includes(s.page)&&!state('exit').tries
@@ -1145,12 +1204,12 @@ function toolsOpen(page='menu',arg=0){
  const menu=btn('‹ Alle Werkzeuge','toolsOpen()');
  if(page==='settings'){
   title='Einstellungen';
-  body='<label>Aufgabentext<select style="display:block;margin:8px 0 16px" onchange="setLevel(+this.value)">'+['Mit Satzhilfe','Standard','Fachsprache'].map((t,j)=>'<option value="'+j+'" '+((s.level??1)===j?'selected':'')+'>'+t+'</option>').join('')+'</select></label><p>Der Anspruch bleibt gleich. Deine Wahl gilt für die Übungsaufgaben.</p><h3>Lernstand mitnehmen</h3><p>Speichere die Datei auf deinem Gerät. Öffne sie nur in deiner eigenen Version 6.</p>'+btn('💾 Sicherung speichern','downloadState()','linkrow')+btn('📂 Sicherung einlesen',"$('restore').click()",'linkrow')+'<input type="file" id="restore" accept=".json" hidden onchange="readState(this.files[0])"><output id="report" role="status"></output>'
+  body='<label>Aufgabentext<select style="display:block;margin:8px 0 16px" onchange="setLevel(+this.value)">'+['Mit Satzhilfe','Standard','Fachsprache'].map((t,j)=>'<option value="'+j+'" '+((s.level??1)===j?'selected':'')+'>'+t+'</option>').join('')+'</select></label><p>Der Anspruch bleibt gleich. Deine Wahl gilt für die Übungsaufgaben.</p><h3>Lernstand mitnehmen</h3><p>Speichere die Datei auf deinem Gerät. Öffne sie nur in deiner eigenen Version 7.</p>'+btn('💾 Sicherung speichern','downloadState()','linkrow')+btn('📂 Sicherung einlesen',"$('restore').click()",'linkrow')+'<input type="file" id="restore" accept=".json" hidden onchange="readState(this.files[0])"><output id="report" role="status"></output>'
  }else if(page==='data'){
   title='Gegebene Werte';
   body=active?'<p>'+active.q.name+'</p>'+(active.q.context||'')+math(active.q.term||active.q.prompt):
   s.p===7?'<p>Nutze deine Rollenkarte. Vergleicht eure Angaben erst im Team.</p>':
-  s.p===5?'<p>'+topics[i]+'</p><p>Rechne auf Blatt 2 im Heft. Nutze die Angaben der gewählten Aufgabe.</p>':
+  s.p===5?'<p>'+topics[i]+'</p><p>Nutze das Eingabefeld. Nutze die Angaben der gewählten Aufgabe.</p>':
   s.p===6?testIntro+math(g):'<p>Ben wirft bei x = 0 nach rechts. Sein Tipp beträgt zwei Meter.</p>'+math(ben)+math('f(x) = 0,5(x − 3)(x + 4)')
  }else if(page==='words'){
   title='Wortspeicher';body=sentence(i)+detail('Weitere Satzanfänge',prompts5.map(t=>'<p>'+t+'</p>').join(''))
@@ -1166,14 +1225,14 @@ function toolsOpen(page='menu',arg=0){
   body='<p>Gib das Beispiel auf der Seite „Berechnen“ ein. Verwende den Dezimalpunkt und das Malzeichen zwischen den Klammern.</p><code>f(x):=0.5*(x-6)*(x+2)</code><p>Bestimme zuerst die Nullstellen auf Papier. Prüfe sie dann mit dem CAS.</p><code>zeros(f(x),x)</code>'+detail('Vergleiche die Liste und prüfe','Die Liste enthält −2 und 6. Beide Funktionswerte müssen null sein.<code>f({-2,6})</code>')+detail('Termform wechseln','Multipliziere aus.<code>expand(f(x))</code>Faktorisiere den doppelten Term.<code>factor(x^2-4*x-12)</code>')+'<p>Notiere in der Klausur auch den Ansatz und die Bedeutung deiner Ergebnisse.</p>'
  }else if(page==='gym'){
   title='Trainingsraum';
-  body='<p>Wähle ein Thema. Rechne im Heft und prüfe dann deine Antwort. Jede Runde hat neue Zahlen.</p>'+
+  body='<p>Wähle ein Thema. Prüfe deine Rechnung. Jede Runde hat neue Zahlen.</p>'+
     (s.lock||s.reviewing?'<p>Schließe zuerst deinen offenen Versuch ab oder wechsle beim Signal.</p>':topics.map((t,j)=>btn(t,"startPractice("+j+")",'linkrow')).join(''))
  }else if(page==='hints'){
   title='Hilfe zur Aufgabe';body=active?ladder(active.q,state(active.id),true):'<p>Orientiere dich am markierten Feld auf dem Blatt.</p>'+sentence(i)
  }else if(page==='fault'){
   title='Bens Rechnung';body=errorHunt()
  }else if(protectedStep()){
-  body=note('Arbeite in dieser Phase zuerst allein auf Papier. Die Werkzeuge stehen beim Üben wieder bereit.')
+  body=note('Arbeite in dieser Phase zuerst allein. Die Werkzeuge stehen beim Üben wieder bereit.')
  }else{
   body=btn('🧮 Taschenrechner',"$('kit').close();toggleCalc()",'linkrow')+toolLink('📘 Fachbegriffe','gloss')+toolLink('📂 Gegebene Werte','data')+toolLink('💬 Wortspeicher','words')+toolLink('📐 Formeln und Verfahren','rules')+btn('📊 Funktionslabor',"$('kit').close();explore(9)",'linkrow')+toolLink('🖩 TI-Nspire CAS','ti')+toolLink('🔎 Fehlersuche','fault')+toolLink('🏋️ Trainingsraum','gym')+btn('🔖 Vorgemerkte Aufgaben ('+s.queue.length+')',"$('kit').close();navigate(2)",'linkrow')+toolLink('💾 Lernstand und Sprache','settings')
  }
@@ -1184,7 +1243,7 @@ function toolsOpen(page='menu',arg=0){
 function setLevel(k){s.level=k;save();if(active&&$('taskText'))$('taskText').innerHTML=taskText(active.q)}
 function downloadState(){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({app:key,stand:s})],{type:'application/json'}));
- a.href=url;a.download='11BC-Lernstand-v6.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+ a.href=url;a.download='11BC-Lernstand-v7.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
 async function readState(file){
  if(!file)return;
@@ -1199,6 +1258,9 @@ async function readState(file){
   for(const name of ['records','fresh','done','latest','mood','seen'])if(!z[name]||Object.getPrototypeOf(z[name])!==Object.prototype)throw Error();
   for(const name of ['path','focus','firstPlus','plan'])if(z[name]!=null&&!valid(z[name],4))throw Error();
   for(const name of ['viewHour','level','round'])if(z[name]!=null&&!valid(z[name],2))throw Error();
+  if(!z.notes||!z.pins||Object.values(z.notes).some(t=>typeof t!=='string')||!Array.isArray(z.ink)||z.ink.some(l=>!Array.isArray(l.points)||l.points.some(a=>!Array.isArray(a)||a.length!==2||!a.every(Number.isFinite))))throw Error();
+  if(z.lastNote&&Object.values(z.lastNote).some(k=>typeof k!=='string'||!/^train[0-4]_[a-zA-Z0-9]+$/.test(k)))throw Error();
+  if(z.role!=null&&!valid(z.role,3))throw Error();
   const isID=id=>typeof id==='string'&&(/^[a-zA-Z0-9]+$/.test(id))&&(Object.hasOwn(questions,id)||Object.hasOwn(z.fresh,id));
   for(const id of [...z.queue,z.lock,z.reviewing,...Object.keys(z.records)])if(id!=null&&!isID(id))throw Error();
   for(const [id,q] of Object.entries(z.fresh)){
@@ -1221,7 +1283,7 @@ async function readState(file){
   if(!(s.reviewing?coach():lesson()))throw Error();
   $('kit').close();render()
  }catch{
-  s=old;tab=oldTab;render();toolsOpen('settings');$('report').textContent='Diese Datei ist keine gültige Sicherung der Version 6.'
+  s=old;tab=oldTab;render();toolsOpen('settings');$('report').textContent='Diese Datei ist keine gültige Sicherung der Version 7.'
  }
 }
 const errorTypes=['Ansatz','Vorzeichen','Rechnung','Lösung übersehen','Erklärung','Noch unsicher'];
@@ -1295,7 +1357,7 @@ function errorHunt(){
  ['4x² − 44x = 0','4x² = 44x','4x = 44','x = 11','Nur 11 löst die Gleichung.','Alle Schritte sind vollständig.'].map((t,j)=>btn((j<5?(j+1)+'. &nbsp; ':'')+t,'judge('+j+')','linkrow')).join('')+'<div role="status" id="judgement"></div>'
 }
 function judge(k){
- $('judgement').innerHTML=k===2?'<div class="good">Hier teilt Ben durch x. Für welche Zahl ist das verboten? Korrigiere den Weg im Heft.</div>'+detail('Mit der Lösung vergleichen',math('4x(x − 11) = 0')+'Die Lösungen sind 0 und 11. Prüfe beide in Zeile 1.'):
+ $('judgement').innerHTML=k===2?'<div class="good">Hier teilt Ben durch x. Für welche Zahl ist das verboten? Korrigiere den Weg.</div>'+detail('Mit der Lösung vergleichen',math('4x(x − 11) = 0')+'Die Lösungen sind 0 und 11. Prüfe beide in Zeile 1.'):
  note(['Die erste Zeile ist die Ausgangsgleichung.','Ben addiert auf beiden Seiten 44x. Das ist erlaubt.','','Ab Zeile 3 ist die Rechnung richtig. Prüfe den Schritt davor.','Prüfe, wann Ben zum ersten Mal eine Lösung ausschließen könnte.','Prüfe die Zahl 0 in der ersten und dritten Zeile.'][k])
 }
 function sketchCheck(){
@@ -1315,7 +1377,7 @@ function prepareView(){
  const main=right.querySelector('.primary');
  if(tab===1&&s.page!=='celebrate'){
   const assist=(!protectedStep()&&active&&!state(active.id).ok&&!state(active.id).parked&&!s.lock&&!active.q.diag);
-  $('foot').innerHTML='<div>'+btn(trail.length&&trail.at(-1)[0]===s.p&&!s.lock?'◀ Zurück':'🏠 Woche','previousPage()')+(assist?btn('💡 Hilfe',"toolsOpen('hints')"):'')+(main?btn(main.textContent,"document.querySelector('.right .primary').click()",'mainact'):'')+'</div>';
+  $('foot').innerHTML='<div>'+btn(trail.length&&trail.at(-1)[0]===s.p&&!s.lock?'◀ Zurück':'Landkarte','previousPage()')+(assist?btn('💡 Hilfe',"toolsOpen('hints')"):'')+(main?btn(main.textContent,"document.querySelector('.right .primary').click()",'mainact'):'')+'</div>';
   if(!protectedStep()&&[2,5,7].includes(s.p)&&!['draw','pair'].includes(s.page)){
    right.insertAdjacentHTML('beforeend',panelButtons())
   }
@@ -1358,6 +1420,247 @@ const roleHTML=k=>'<div class="role"><h3>'+roles[k][0]+'</h3>'+roles[k][1]+'</di
 function assignment(){
  return '<p>'+claims+'</p>'+roles.map(([t],i)=>'<details><summary>'+t+'</summary>'+roleHTML(i)+'</details>').join('')
 }
+// Der Augenblick kurz nach dem Abwurf. Keine Flugbahn vorwegnehmen.
+function scene(){
+ return `<svg class="scene" viewBox="0 0 640 310" role="img" aria-label="Ben wirft von der Nullmarke nach rechts. Der Ball ist in der Luft. Auf dem Platz sind Meter markiert.">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7ed6ed"/><stop offset="1" stop-color="#fff5c8"/></linearGradient></defs>
+ <rect width="640" height="310" rx="14" fill="url(#sky)"/>
+ <circle cx="503" cy="69" r="44" fill="#ffeb9a"/>
+ <path fill="white" opacity=".8" d="M296 57q3-14 21-14c8-32 58-26 60-2q25-3 29 16M45 75q0-12 17-11c3-19 35-19 39-2q16 0 19 13"/>
+ ${Array.from({length:18},(_,i)=>{let x=i*39,y=100+(i*53)%65;return '<path d="M'+x+' '+y+'h36v105h-36z" fill="#76a4ba"/><path d="M'+(x+6)+' '+(y+12)+'h23m-23 11h23m-23 11h23" stroke="#abd2d8" stroke-dasharray="6 3" stroke-width="5"/>'}).join('')}
+ <path fill="#327565" d="M0 166q12-69 45-27q34-50 80 20q30-43 63 3q50-65 90 2q20-45 63-14q34-46 60 8q51-55 86-15q51-55 76-5q48-53 77-11v84H0"/>
+ <path stroke="#244259" d="M0 159h640M0 195h640M0 178h640" stroke-width="4"/><path d="M0 175h640" stroke="#244259" stroke-width="53" stroke-dasharray="3 45"/>
+ <path fill="#dc8057" d="M0 202H640V310H0z"/><path fill="#186378" d="M0 205H640V274H0z"/>
+ <path d="M0 220H640M90 204L23 274M590 204L636 274" stroke="#fffbdc" stroke-width="4" fill="none"/>
+ <ellipse cx="145" cy="250" rx="82" ry="9" fill="#143a58" opacity=".45"/>
+ <g stroke-linecap="round" stroke-linejoin="round">
+ <path d="M138 169L119 209L84 236M158 165L179 206L175 240" stroke="#713e34" stroke-width="19" fill="none"/>
+ <path d="M94 229L83 238M175 230L175 240" stroke="#fff3d4" stroke-width="19"/>
+ <path d="M77 230l-10 14 29 10 5-6-10-10M166 238v12h38l-4-7-17-5" fill="#ffb63c" stroke="#172943" stroke-width="4"/>
+ <path d="M130 96L168 94L201 62l17-5" stroke="#70392c" stroke-width="15" fill="none"/>
+ <path d="M121 144l-10 37 31 11 8-18 7 11 31-13-19-33" fill="#192d4a"/>
+ <path fill="#a65c3f" d="M121 82l4-16q-11-34 25-27l9 15 5 9-6 2-1 10-13 1v15z"/>
+ <path fill="#17243a" d="M120 74q-17-9-10-24-5-13 11-14 5-14 19-6 11-7 17 2 15 7-1 17l-15-1-2 12-6-5-2 12z"/>
+ <path fill="#ffbd36" stroke="#fff8d8" stroke-width="4" d="M121 79l25 6 26 58-56 8-3-39z"/>
+ <path d="M128 95L169 81 192 44 208 38" stroke="#aa6040" stroke-width="16" fill="none"/>
+ <path d="M189 43L201 27m-5 15 21-11" stroke="#aa6040" stroke-width="5"/>
+ <text x="144" y="134" font-size="29" fill="#20334a" font-weight="900" text-anchor="middle">7</text></g>
+ <g transform="translate(255 27) scale(.46) rotate(25)">${ballArt}</g>
+ <path d="M148 259H572l-9-7m9 7-9 7" stroke="white" stroke-width="3" fill="none"/>
+ ${[0,1,2,3,4].map(i=>'<path d="M'+(150+95*i)+' 255v18" stroke="white" stroke-width="3"/><text x="'+(150+95*i)+'" y="300" fill="#1a2639" text-anchor="middle" font-weight="bold" font-size="23">'+i+' m</text>').join('')}
+ </svg>`
+}
+const chat='<div class="quote"><b>Ben</b> „Nach zwei Metern ist mein Ball schon am Boden.“</div><div class="quote"><b>Kim</b> „Moment mal. Schau dir unsere Messwerte an.“</div>';
+const dataTable='<table class="measure"><caption>Messung beim Training</caption><tr><th>Position (m)</th><td>0</td><td>1</td><td>2</td></tr><tr><th>Höhe (m)</th><td>2</td><td>3</td><td>3</td></tr></table>';
+function grid(){
+ let marks='';
+ for(let i=0;i<=14;i++){
+  const x=45+45*i;
+  marks+='<path stroke="#b3c9ce" d="M'+x+' 35V395"/>';
+  if(i%2===0)marks+='<text x="'+x+'" y="423" text-anchor="middle">'+(i/2-2)+'</text>'
+ }
+ for(let i=0;i<=8;i++){
+  const y=395-45*i;
+  marks+='<path stroke="#b3c9ce" d="M45 '+y+'H675"/>';
+  if(i%2===0&&i)marks+='<text x="202" y="'+(y+6)+'">'+(i/2)+'</text>'
+ }
+ return '<svg class="graph7" viewBox="0 0 720 460" role="img" aria-label="Messlinie von minus zwei bis fünf Metern. Höhen von null bis vier Metern." font-size="18" fill="#21324b">'+marks+'<path d="M45 395H701l-10-5m10 5-10 5M225 395V12l-5 10m5-10 5 10" stroke="#143954" stroke-width="2" fill="none"/><text x="242" y="23">Höhe (m)</text><text x="556" y="451">Position (m)</text><g id="strokes"></g></svg>'
+}
+// Ein Weg pro Stunde. Die Nummer ist ein Ort auf der Karte, kein Zwang zur Reihenfolge.
+const routes=[
+ [['AG-Chat',0],['Selbstcheck',1],['Basislager',2,'zero'],['Training',2,'u0'],['Spielfeld',2,'paper'],['Prüfstation',2,'verify'],['Gipfel',2,'peak'],['Austausch',2,'pair'],['Sicherung',3]],
+ [['Abruf',4],['Plan prüfen',4,'plan'],['Wahltraining',5],['Zwischenbilanz',5,'balance'],['Gegenprobe',5,'proof']],
+ [['Klausur',6],['Vergleich',6,'solutions'],['Gutachten',7],['Seiten prüfen',7,'draw'],['Plenum',8],['Einzelwurf',8,'exit'],['Rückblick',8,'reflect']]
+];
+function pathIndex(){
+ const m=routes[hour(s.p)];
+ const id=({scene:'zero',roots:'paper',probe:'paper',land:'paper',sketch:'paper',maths:'verify',team:'start',checkexit:'exit'})[s.page]||s.page;
+ let j=m.findIndex(([,p,k='start'])=>p===s.p&&k===id);
+ if(s.p===5&&s.round&&id!=='proof'&&id!=='result')return 3;
+ if(s.p===5&&id==='result')return 4;
+ return j<0?m.findIndex(([,p])=>p===s.p):j
+}
+function recommendation(){
+ if(s.pins[4])return !s.pins[5]?5:!s.pins[6]?6:7;
+ if(s.pins[2]||s.pins[3]||s.pins[5]||s.pins[6])return 4;
+ for(const [j,k] of [[0,2],[1,3],[3,4]]){
+  const a=s.records['d'+j];
+  if(!a?.ok||a.tries>1||a.help||s.mood[j]!==2)return k
+ }
+ return 4
+}
+function advice(){
+ if(s.pins[4])return ['Prüfe ein weiteres Beispiel oder gehe beim Signal zum Austausch.','Untersuche einen Sonderfall oder gehe beim Signal zum Austausch.','Erkläre beim Signal deinen Weg.'][recommendation()-5];
+ if(s.pins[2]||s.pins[3]||s.pins[5]||s.pins[6])return 'Nutze jetzt deine Rechnung für Bens Wurf.';
+ const j=recommendation();
+ return ['Du warst bei der Regel unsicher. Teste zuerst, was ein einzelner Nullfaktor bewirkt.','Übe die Vorzeichen an einem Beispiel. Prüfe jede Klammer durch Einsetzen.',s.mood[3]===2&&s.records.d3?.tries===1&&s.records.d3.ok?'Beginne mit Ben. Wenn du deinen Weg erklären kannst, wartet der Gipfel.':'Beginne mit Ben. Zeichne einen Pfeil für die Flugrichtung.'][j-2]
+}
+function visit(h,j){
+ if(!s.done[0]&&(h||j)||h&&!s.done[1])return;
+ if(!h&&j>1&&!s.done[1])return;
+ let [,p,id='start']=routes[h][j];
+ if(h===0&&j===0&&s.done[0])id='start';
+ trail.length=0;change(p,id)
+}
+function toMap(h=hour(s.p)){s.viewHour=h;navigate(0)}
+function campDone(j){
+ s.pins[j]=true;defer();s.page=routes[0][recommendation()][2];toMap(0)
+}
+function toRoute(){
+ defer();s.done[1]=true;s.p=2;s.page=routes[0][recommendation()][2];toMap(0)
+}
+function mapArt(h,points,H){
+ const pal=[['#d7eaba','#97cc91','#4b9884','#1f6b61'],['#ffdda0','#ecb17b','#b86e59','#894956'],['#cde4f3','#9bc5da','#738db6','#475e85']][h];
+ const [ground,light,shade,dark]=pal;
+ let art='<rect width="900" height="'+H+'" fill="'+ground+'"/>';
+ for(let k=0;k<34;k++){
+  const x=k*149%910,y=k*89%H;
+  art+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+(32+k%5*10)+'" ry="26" fill="'+light+'" opacity=".35"/>';
+ }
+ const road=points.map(([x,y],j)=>{
+  if(!j)return 'M'+x+' '+y;
+  const [a,b]=points[j-1];return 'C'+(x===a?x+(x<450?-110:110):(a+x)/2)+' '+b+' '+(x===a?x+(x<450?-110:110):(a+x)/2)+' '+y+' '+x+' '+y
+ }).join(' ');
+ art+='<path d="M0 '+(H-110)+'Q230 '+(H-40)+' 310 '+H+'H0Z" fill="#63bbca" stroke="#f8f2d4" stroke-width="10"/>';
+ for(let k=0;k<17;k++){
+  const x=(k*283)%930-25,y=k%2?H+6:58,w=42+k%4*13;
+  art+='<g transform="translate('+x+' '+y+')"><path d="M-'+w+' 0L0 -85L'+w+' 0Z" fill="'+shade+'"/><path d="M0 -85L'+w+' 0H-14Z" fill="'+dark+'"/><path fill="#fffbef" d="M0 -85l'+w*.38+' 32-19-6-7 10-9-10-14 6Z"/></g>'
+ }
+ for(let k=0;k<70;k++){
+  const x=k*157%887,y=24+(k*71%(H-28));
+  if(points.some(([a,b])=>Math.abs(x-a)<91&&Math.abs(y-b)<50))continue;
+  art+='<g transform="translate('+x+' '+y+') scale('+(0.53+k%6*.12)+')"><ellipse rx="17" ry="6" fill="'+dark+'" opacity=".22"/><path d="M0 0v-24" stroke="#724933" stroke-width="6"/><path fill="'+dark+'" d="M0-51L-13-26H-8L-19-8H19L8-26H13Z"/><path fill="'+shade+'" d="M0-51L-13-26H-8L-19-8H0Z"/></g>'
+ }
+ return '<svg class="terrain" viewBox="0 0 900 '+H+'" preserveAspectRatio="none" aria-hidden="true">'+art+['#754c38','#fff4d2','#bc9567'].map((c,i)=>'<path d="'+road+'" fill="none" stroke="'+c+'" stroke-width="'+[25,21,3][i]+'" stroke-linecap="round" '+(i===2?'stroke-dasharray="9 10"':'')+'/>').join('')+'</svg>'
+}
+const narrow=matchMedia('(max-width:620px)');
+narrow.addEventListener('change',()=>{if(tab===0)render()});
+function overview(){
+ const h=s.viewHour??hour(s.p),r=routes[h],cols=narrow.matches?2:3,rows=Math.ceil(r.length/cols),H=rows*140+60;
+ const points=r.map((_,j)=>{const y=Math.floor(j/cols),x=y%2?cols-1-j%cols:j%cols;return [(x+.5)*900/cols,86+y*140+(x%2?17:0)]});
+ const now=hour(s.p)===h?pathIndex():-1;
+ const locked=!s.done[1],rec=h===0&&s.done[1]&&!s.done[3]?recommendation():-1;
+ const cta=now===-1?primary('Stunde starten →','visit('+h+',0)'):s.page==='celebrate'?primary(h===0?'Weiter zum Training →':'Zum Lerncoach',h===0?'toMap(1)':'navigate(2)'):primary((s.started||s.p?'Weiterlernen':'Abenteuer starten')+' →','navigate(1)');
+ const tabs=hours.map((t,i)=>'<button '+(locked&&i?'disabled':'')+' aria-pressed="'+(i===h)+'" onclick="toMap('+i+')"><small>Stunde '+(i+1)+'</small>'+t+'</button>').join('');
+ const nodes=r.map(([title,p,id],j)=>{
+  const [x,y]=points[j],blocked=!s.done[0]&&j||!h&&j>1&&!s.done[1];
+  const done=s.visited?.[h+'-'+j]||(!h&&s.pins[j])||s.done[p]&&p!==2&&p<4||p===2&&s.done[p]&&j===7;
+  const group=!h&&j>=7||h===1&&j===3||h===2&&[1,2,3,4,6].includes(j);
+  const icon=blocked?'🔒':done?'✓':!h&&j===6?'★':group?'⚑':j+1;
+  return '<button title="'+(blocked?'Zuerst Einstieg und Selbstcheck':done?'Bearbeitet':j===rec?'Empfohlen':group?'Beim Signal':'Öffnen')+'" class="pin '+(done?'passed ':j===rec?'rec ':'')+(j===now?'now':'')+'" style="left:'+x/9+'%;top:'+y*100/H+'%" onclick="visit('+h+','+j+')" '+(blocked?'disabled':'')+'><b>'+icon+'</b><span>'+title+'</span></button>'
+ }).join('');
+ const tip=h===0&&s.done[3]?'Du hast die Sicherung erreicht. Nutze deinen Plan für die Doppelstunde.':!s.done[0]?'Starte im AG-Chat. Formuliere zwei eigene Fragen, bevor du den Selbstcheck öffnest.':h===0?(s.done[1]?'<b>Empfehlung · '+r[rec][0]+'</b> '+advice()+' Du entscheidest. Alle bearbeiten das Spielfeld bis Minute 30.':'Schätze dich vor jeder Aufgabe ein. Danach erhältst du eine Empfehlung.'):h===1?'Wähle deinen Schwerpunkt. Begründe deine Wahl bei Minute 25. Ab Minute 40 folgt die Gegenprobe.':'Ab Minute 45 rechnest du allein. Vergleicht ab Minute 60. Der Einzelwurf beginnt bei Minute 82.';
+ return '<div class="atlas"><div class="maphead"><div><div class="kicker">11BC · ETAPPE 7 · SOL</div><h1>'+['Ein Wurf für die AG','Dein Training','Das Urteil der AG'][h]+'</h1></div>'+cta+'</div><div class="maptabs">'+tabs+'</div><div class="tip7">'+tip+'</div><div class="land" style="height:'+(rows*124+56)+'px">'+mapArt(h,points,H)+nodes+'</div><div class="legend"><span>🟠 Aktuell</span><span>🔵 Empfohlen</span><span>✅ Bearbeitet</span><span>★ Vertiefung</span><span>⚑ Gemeinsam</span></div><div class="resources"><a href="Lernblatt.pdf" target="_blank" rel="noopener">Lernblatt als PDF · 1 Blatt beidseitig</a>'+btn('Lernstand und Einstellungen',"toolsOpen('settings')")+'</div></div>'
+}
+function field(k,title,n=2){
+ return '<label class="work">'+title+'<textarea data-note="'+k+'" rows="'+n+'" maxlength="3000" spellcheck="false"></textarea></label>'
+}
+function restoreFields(root=document){
+ root.querySelectorAll('textarea[data-note]').forEach(t=>{
+  const k=t.dataset.note;
+  t.value=s.notes[k]||'';
+  t.oninput=()=>{
+   s.notes[k]=t.value;
+   for(const other of document.querySelectorAll('textarea[data-note]')){
+    if(other!==t&&other.dataset.note===k)other.value=t.value
+   }
+   save()
+  }
+ })
+}
+const workBen=()=>field('ben','01 · Rechnung und Probe',4)+field('reason','Deine Antwort an Ben mit Begründung');
+const workRule=()=>field('example','02 · Beispiel und Probe',3)+field('rule','04 · Mein Merksatz')+field('method','Mein Verfahren')+field('pitfall','Typischer Fehler oder Sonderfall');
+function notebook(){
+ closeCalc();
+ const box=$('kit');
+ box.addEventListener('close',()=>box.replaceChildren(),{once:true});
+ box.innerHTML='<div class="between">'+btn('← Zur Aufgabe',"$(\'kit\').close()")+'<a href="Lernblatt.pdf" target="_blank" rel="noopener">Druckvorlage</a></div><h2>Meine Schulbuchseite</h2>'+field('context','Meine Frage zum Wurf')+field('math','Meine mathematische Frage')+
+ (s.done[0]?math(ben)+workBen()+'<h3>03 · Meine Skizze</h3><p>Zeichne mit Finger oder Maus. Ein Tipp setzt einen Punkt.</p><div class="row">'+btn('Letzter Strich','undoInk()')+btn('Farbe wechseln','inkColor(this)')+'</div><div id="canvas7">'+grid()+'</div>'+field('sketch','Punkte oder Beschreibung der Kurve')+'<h3>Rückseite</h3>'+math('f(x) = 0,5(x − 3)(x + 4)')+workRule()+field('plan','05 · Mein nächster Schritt'):'')+btn('Zurück zur Aufgabe',"$(\'kit\').close()",'primary');
+ restoreFields(box);box.showModal();box.scrollTop=0;
+ const svg=box.querySelector('svg.graph7');
+ if(!svg)return;
+ paint();
+ let stroke;
+ svg.onpointerdown=e=>{
+  if(!e.isPrimary||s.ink.length>=400)return;
+  svg.setPointerCapture(e.pointerId);
+  stroke={red:!!s.red,points:[]};s.ink.push(stroke);svg.onpointermove(e)
+ };
+ svg.onpointermove=e=>{
+  if(!stroke||!e.isPrimary||stroke.points.length>=600)return;
+  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const last=stroke.points.at(-1);
+  if(last&&Math.hypot(last[0]-pt.x,last[1]-pt.y)<2)return;
+  stroke.points.push([Math.round(pt.x),Math.round(pt.y)]);paint()
+ };
+ svg.onlostpointercapture=()=>{stroke=null;save()}
+}
+function paint(){
+ const layer=$('strokes');layer.replaceChildren();
+ for(const stroke of s.ink){
+  if(!stroke.points.length)continue;
+  const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  line.setAttribute('points',[stroke.points[0],...stroke.points].join(' '));
+  line.setAttribute('fill','none');line.setAttribute('stroke',stroke.red?'#c2410c':'#164b90');
+  line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-width',stroke.points.length===1?10:4);
+  layer.append(line)
+ }
+}
+function undoInk(){s.ink.pop();paint();save()}
+function inkColor(el){s.red=!s.red;el.textContent=s.red?'Stift · Orange':'Stift · Blau';save()}
+function introFinish(){
+ if(!($('onPaper').checked||s.notes.context?.trim()&&s.notes.math?.trim())){
+  $('notice').textContent='Formuliere beide Fragen oder bestätige deine Arbeit auf dem Lernblatt.';return
+ }
+ s.paperIntro=$('onPaper').checked;complete()
+}
+function firstHour(id){
+ if(s.p===0)return chunk('Nachricht aus der Basketball-AG',scene()+chat+dataTable,'Was passt hier nicht zusammen?',
+ '<p>Ben wirft ab der Nullmarke nach rechts. Tauscht eure Beobachtungen aus. Formuliert zwei eigene Fragen.</p>'+field('context','Eine Frage zur Situation')+field('math','Eine mathematische Frage')+
+ '<label><input id="onPaper" type="checkbox" '+(s.paperIntro?'checked':'')+'> Beide Fragen stehen auf meinem Papier.</label><p role="alert" id="notice"></p>'+detail('Denkanstoß','Was bezweifelst du an Bens Aussage? Welche Größe könntest du mit einem Funktionsterm untersuchen?')+primary('Fragen besprechen · Zum Selbstcheck →','introFinish()'));
+ if(s.p===1){
+  if(id==='advice')return chunk('Deine Selbsteinschätzung',[0,1,3].map(i=>'<p><b>'+topics[i]+'</b><br>'+['Unsicher','Mit Hilfe','Sicher'][s.mood[i]]+' · '+evidence(i)+'</p>').join(''),'Dein Vorschlag · '+routes[0][recommendation()][0],note(advice())+'<p>Du kannst auf der Karte anders wählen. Bis Minute 30 braucht jeder eine Antwort an Ben.</p>'+primary('Meine Route wählen →','toRoute()'));
+  const j=id==='start'?0:+id[1];return task('d'+j,()=>page(({0:'d1',1:'d3',3:'advice'})[j]))
+ }
+ if(s.p===2){
+  if(id==='zero'||id==='scene')return task(id,()=>id==='zero'?page('scene'):campDone(2));
+  if(id==='u0')return task('u010',()=>campDone(3));
+  if(['roots','probe','land','maths'].includes(id))return task(id,()=>page(({roots:'probe',probe:'land',land:'paper',maths:'verify'})[id]));
+  if(id==='verify')return chunk('Prüfstation',math('f(x) = 0,5(x − 3)(x + 4)')+'<p>Welche Termform hilft dir? Erkläre deinen Weg.</p>','Prüfe durch Einsetzen',field('example','02 · Beide Nullstellen und eine Probe',4)+smallPage('maths','Eingabe prüfen')+primary('Zur Karte →','campDone(5)'));
+  if(id==='peak')return chunk('Gipfel · Nur ein Berührpunkt',math('a(x − u)(x − v)')+'<p>Es gilt a ≠ 0. Wann berührt der Graph den Boden genau einmal? Konstruiere ein Beispiel.</p>','Begründe deinen Sonderfall',field('pitfall','04 · Sonderfall',4)+detail('Vergleichen','Für u = v fallen beide Nullstellen zusammen. So hat (x − 2)² nur die Nullstelle 2.')+primary('Zur Karte →','campDone(6)'));
+  if(id==='pair')return chunk('Tauscht die Schulbuchseiten',math(ben)+'<p>Zeigt auf eure Rechnungen. Wechselt nach der ersten Erklärung die Rollen.</p>'+btn('Schulbuchseite öffnen','notebook()'),'Fünf Minuten zu zweit','<ol><li>Welche Klammer wird bei welcher Zahl null?</li><li>Warum genügt eine Klammer?</li><li>Wo landet der Ball? Begründe mit Start und Richtung.</li></ol>'+detail('Satzanfänge','Bei … wird … null. Das Produkt … Ben wirft … Deshalb …')+finishPhase('Zur Sicherung →'));
+  return chunk('Spielfeld · Bens Wurf',math(ben)+dataTable+'<p>Bestimme beide Nullstellen. Markiere je den Nullfaktor. Prüfe Bens Tipp. Begründe die Landung mit Start und Richtung.</p>'+smallPage('roots','Schritt für Schritt')+detail('Satzanfang','Bei … wird die Klammer … null. Der Ball fliegt …'),'Deine Antwort an Ben','<p>Schreibe hier oder auf die Vorderseite. Zeichne anschließend deine Skizze. Du kannst sie beim Vergleich ergänzen.</p>'+workBen()+btn('Skizze zeichnen','notebook()')+primary('Spielfeld abschließen →','campDone(4)'))
+ }
+ if(id==='start')return chunk('Zurück zu euren Fragen',math(ben)+field('context','Meine Frage zum Wurf')+field('math','Meine mathematische Frage'),'Sieben Minuten für den Vergleich','<p>Ergänze die Rechnung und die Skizze. Markiere beide Nullstellen, den Abwurf und die Höhe nach zwei Metern. Zeichne den Teil hinter Ben gestrichelt.</p>'+math('f(x) = 0,5(x − 3)(x + 4)')+btn('Schulbuchseite öffnen','notebook()')+jumpPage('memo','Zum Merksatz →'));
+ return chunk('Drei Minuten für deinen Abschluss',math('a(x − u)(x − v)')+'<p>Was gilt für a ≠ 0? Formuliere den Satz vom Nullprodukt. Notiere deinen nächsten Schritt.</p>'+field('rule','04 · Mein Merksatz')+field('method','So finde und prüfe ich die Lösungen'),'Mein Startauftrag',planChoice())
+}
+function planChoice(){
+ const i=s.plan??suggest();
+ return '<label>Schwerpunkt<select id="plan" onchange="s.plan=+this.value;render()">'+topics.map((t,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+letters[j]+' / '+t+'</option>').join('')+'</select></label>'+note(plans[i])+field('plan','05 · Damit fange ich an, weil …')+signCheck()+primary('Plan festhalten','s.plan='+i+';complete()')
+}
+function report(){
+ return field('measure','A · Was belegen die Messwerte?')+field('model','B · Landung mit Rechnung und Richtung')+field('law','C · Urteil zum Merksatz mit Beleg')+field('axis','Messlinie als Zahlenfolge mit Pfeil')
+}
+function finalHour(id){
+ if(s.p===6){
+  if(id==='solutions')return chunk('Deine Abgabe',math(g)+examQs.map(([name],j)=>field('exam'+j,'abcd'[j]+') '+name)).join('')+field('exam4','Zusatz'),'Fünf Minuten zum Prüfen',examQs.map(([name,,,a],j)=>detail('abcd'[j]+') '+name,a)).join('')+detail('Zusatzfrage','Bei x = 0 gilt −27a = 8,1. Damit ist a = −0,3.')+field('revision','Meine Verbesserung mit Begründung')+finishPhase('Zum Teamauftrag →'));
+  const n=id==='start'?0:id==='wait'?4:+id[1];
+  const jump=Array.from('abcd★',(t,i)=>btn(t,"page('"+(i===0?'start':i===4?'wait':'e'+i)+"')",n===i?'on':'')).join('');
+  return book(head('Klausurübung · 15 Minuten','Ein neuer Wurf',testIntro+math(g))+'<p>Arbeiten Sie allein und ohne Hilfen. Prüfen Sie Ihre Rechnung vor dem Vergleich.</p>', '<div class="row">'+jump+'</div>'+right(n===4?'Freiwilliger Zusatz':examQs[n][0]+' · 3 Punkte',n===4?'Bestimmen Sie einen Vorfaktor für eine Abwurfhöhe von 8,1 m.':examQs[n][1])+field('exam'+n,'Ihre Lösung mit Rechenweg',5)+(n===4?jumpPage('solutions','Ab Minute 60 vergleichen →'):jumpPage(n===3?'wait':'e'+(n+1),n===3?'Zum Zusatz →':'Weiter →')))
+ }
+ if(s.p===7){
+  if(id==='start'){
+   const k=s.role??0;
+   return chunk('Linas Wurf',claims+'<p>Wähle deine Rolle. Arbeite drei Minuten allein.</p><div class="row">'+Array.from('ABCD',(l,i)=>btn(l,'s.role='+i+';render()',k===i?'on':'')).join('')+detail('Andere Teamgröße','Zu zweit übernimmt A auch C. D prüft im Viererteam den Messwert am Modell. Allein öffnest du die Karten nacheinander.'),'Dein Beitrag',(k===3?math(modelTerm)+'Prüfe die Höhe bei drei Metern unabhängig.':roleHTML(k))+field('role'+k,'Mein Beleg')+jumpPage('team','Zum Gutachten →'))
+  }
+  if(id==='team')return chunk('Euer Gutachten',assignment()+'<p>Übertragt eure Belege gemeinsam auf ein Gerät. Jede Eingabe bleibt auf diesem Gerät.</p>'+field('role'+(s.role??0),'Mein Beleg'),'Sechs Minuten im Team',report()+jumpPage('draw','Zur Seitenprüfung →'));
+  return chunk('Prüft eure Schulbuchseiten',btn('Lernblatt öffnen','notebook()')+'<p>Prüft Landung und Merksatz auf jeder Seite. Verbessert eine Stelle.</p>'+detail('Unser Gutachten',report()),'Drei Minuten im Team','<p>Lost aus, wer das Urteil erklärt.</p><label>Teamgröße <select id="size"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>'+btn('Auslosen','draw()')+'<div id="drawResult" aria-live="polite"></div>'+finishPhase('Zum Abschluss →'))
+ }
+ if(id==='start')return chunk('Was sagt ihr dem Trainer?',report(),'Fünf Minuten im Plenum','<p>Was zeigt erst das Modell? Warum reicht ein Nullfaktor?</p>'+detail('Gutachten vergleichen',reportAnswer)+jumpPage('exit','Zum letzten Wurf →'))
+ if(id==='exit')return chunk('Der neue Wurf',transfer+math(finalTerm)+'<div class="measureline">0　1　2　3　4　5　6　7　8 m</div>','Sechs Minuten allein',field('transfer','Meine Rechnung und Begründung',5)+'<p>Schon fertig? Verschiebe den Start auf Position 3. Was ändert sich?</p>'+jumpPage('checkexit','Meine Antwort prüfen'))
+ if(id==='checkexit')return task('exit',()=>page('reflect'))
+ return chunk('Dein letzter Wurf',field('transfer','Meine Rechnung und Begründung',4),'Zwei Minuten zu zweit',field('reflect','Geholfen hat mir … Als Nächstes übe ich …')+'<label>Mein nächster Termin <input type="date" value="'+(s.date||'')+'" onchange="s.date=this.value;save()"></label>'+finishPhase('Woche abschließen'))
+}
 $('brand').innerHTML=miniBall+'11BC / Mathematik';
 const jumpPage=(id,t='Weiter →')=>primary(t,"page('"+id+"')");
 const smallPage=(id,t)=>btn(t,"page('"+id+"')");
@@ -1369,53 +1672,16 @@ function signCheck(){
 }
 function plan(){
  const i=s.plan??suggest();
- return chunk(s.p===3?'Was übst du als Nächstes?':'Passt dein Plan noch?',(s.p===4?where('2.1','Blatt 2, Aufgabe 1 · Vergleiche mit Feld 05 auf Blatt 1'):paper(5))+'<p>'+(s.p===4?'Prüfe an Feld 01 die Flugrichtung und an Feld 02 die Vorzeichen. Vergleiche mit deinem Abruf.':'Markiere auf deiner Seite einen Schritt, den du noch üben oder vertiefen willst.')+' Ergänze den Satz „Damit fange ich an, weil …“</p>',s.p===3?'Mein Startauftrag':'Mein Schwerpunkt',
- '<label for="plan">Ich möchte Folgendes üben</label><p><select id="plan" onchange="s.plan=+this.value;render()">'+topics.map((t,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+letters[j]+' / '+t+'</option>').join('')+'</select></p>'+note(plans[i])+'<p>Empfehlung · '+topics[suggest()]+' ('+focusReason(suggest())+')</p>'+signCheck()+actions(primary(s.p===3?'Plan festhalten':'Zum Training →','s.plan='+i+';complete()')))
+ return chunk('Passt dein Plan noch?',field('plan','05 · Mein bisheriger Startauftrag')+'<p>Prüfe die Flugrichtung und die Vorzeichen auf deiner Schulbuchseite. Vergleiche mit deinem Abruf.</p>'+field('why','Ich wähle …, weil …'),'Mein Schwerpunkt',
+ '<label for="plan">Ich möchte Folgendes üben</label><p><select id="plan" onchange="s.plan=+this.value;render()">'+topics.map((t,j)=>'<option value="'+j+'" '+(i===j?'selected':'')+'>'+letters[j]+' / '+t+'</option>').join('')+'</select></p>'+note(plans[i])+'<p>Empfehlung · '+topics[suggest()]+' ('+focusReason(suggest())+')</p>'+signCheck()+actions(primary('Zum Training →','s.plan='+i+';complete()')))
 }
 function lesson(){
  const id=s.page,d=s.p===5?1:0,i=s.path??0;
- if(id==='celebrate')return book(head('11BC / Etappe 07',s.p===3?'Blatt 1 ist fertig.':Object.keys(s.done).length===9?'Die Woche ist geschafft.':'Abschluss geschafft.','<div id="cover" class="goal">'+court+'</div>'),'<div class="good">'+(s.p===3?'Nimm Blatt 1 zur Doppelstunde mit.':'Dein nächster Übungstermin steht auf Blatt 2.')+'</div>'+note(s.queue.length?'Im Lerncoach liegen noch offene Aufgaben.':'Keine vorgemerkten Aufgaben.')+actions(s.p===3?primary('Zur Doppelstunde →','openPhase(4)'):primary('Zum Lerncoach','navigate(2)'),btn('Wochenplan','navigate(0)')))
- if(s.p===0)return chunk('Wo landet Bens Ball?', '<div class="quote"><b>Ben</b><br>„Nach zwei Metern ist mein Ball bestimmt schon am Boden.“</div><div class="quote"><b>Kim</b><br>„Wo landet der Ball? Wie kann ich das selbst berechnen?“</div>'+math(ben),
- 'Was müssen wir herausfinden?',where('00','Blatt 1, beide Fragen')+'<p>Ben wirft bei x = 0 nach rechts. Lest die Nachrichten zu zweit. Welche Frage hat Kim? Welche Rechnung hilft euch?</p>'+detail('Satzanfänge','Wo landet …? Wie berechnen wir …?')+actions(finishPhase('Zum Selbstcheck →')))
- if(s.p===1){
-  if(id==='advice')return chunk('Was brauchst du noch?',note(checks.map((_,j)=>s.records['d'+j]?.ok||s.records['d'+j]?.parked?'<p><b>'+topics[j]+'</b><br>'+statusText[s.latest[j]?.score??0]+'</p>':'').join('')),
-  'Dein Lernweg','<p>Beginne ab Minute 10 mit Blatt 1. Du kannst direkt beim Rechnen Hilfe öffnen.</p>'+actions(finishPhase('Lernweg wählen →'),!s.records.d2?.ok&&!s.records.d2?.parked?smallPage('d2','Drei freiwillige Aufgaben'):''));
-  const j=id==='start'?0:+id[1];return task('d'+j,()=>page(j===1||j===4?'advice':'d'+(j+1)))
- }
+ if(id==='celebrate')return book(head('11BC / Etappe 07',s.p===3?'Deine Schulbuchseite ist bereit.':Object.keys(s.done).length===9?'Die Woche ist geschafft.':'Abschluss geschafft.','<div id="cover" class="goal">'+court+'</div>'),'<div class="good">'+(s.p===3?'Nimm dein Lernblatt mit oder nutze dasselbe Gerät.':'Deinen nächsten Termin findest du im Lerncoach.')+'</div>'+note(s.queue.length?'Im Lerncoach liegen noch offene Aufgaben.':'Keine vorgemerkten Aufgaben.')+actions(s.p===3?primary('Zur Doppelstunde →','toMap(1)'):primary('Zum Lerncoach','navigate(2)'),btn('Landkarte','navigate(0)')))
+ if(s.p<4)return firstHour(id);
  if(s.p===5)return trainingPage(id);
- if(s.p===2){
-  const direkt=s.records.d0?.ok&&s.records.d1?.ok&&!s.records.d0.help&&!s.records.d1.help;
-  if(id==='start'||id==='sheet')return chunk('Deine Schulbuchseite',math(ben)+paper(1)+'<p>Beginne mit Bens Wurf auf deiner Schulbuchseite. Markiere für jede Nullstelle die passende Klammer. Erkläre ab Minute 30 die Landung.</p>','Wie möchtest du rechnen?',note('Vorschlag · '+(direkt?'Auf Papier arbeiten':'Schritt für Schritt'))+ (direkt?actions(jumpPage('paper','Auf Papier arbeiten'),smallPage('roots','Schritt für Schritt')):actions(jumpPage('roots','Schritt für Schritt'),smallPage('paper','Auf Papier arbeiten')))+detail('Ein Beispiel zum Blatt',smallPage('zero','Regel verstehen')+smallPage('u0','Vorzeichen prüfen')))
-  if(id==='zero'||id==='scene')return task(id,()=>page(id==='zero'?'scene':'paper'));
-  if(id==='u0')return task('u010',()=>page('paper'));
-  if(id==='paper')return chunk('Bens Wurf und die Faktorform',math(ben)+math('f(x) = 0,5(x − 3)(x + 4)'),'Zuerst Bens Wurf',where('00','Blatt 1, Felder 01 und 02')+'<p>Bestimme beide Nullstellen von h. Markiere jeweils den Nullfaktor. Prüfe Bens Tipp. Begründe die Landung.</p><p>Zeit übrig? Untersuche f in Feld 02. Ergänze fehlende Teile beim Tafelvergleich.</p>'+actions(jumpPage('sketch','Zur Skizze →'),smallPage('roots','Ich brauche Hilfe')))
-  if(['roots','probe','land','maths'].includes(id))return task(id,()=>page(({roots:'probe',probe:'land',land:'maths',maths:'sketch'})[id]));
-  if(id==='sketch')return chunk('Bens Flugbahn',math(ben)+drawing(),'Zeichne von Hand',paper(3)+'<p>Markiere beide Nullstellen, den Abwurf und die Höhe nach zwei Metern. Zeichne die Kurve hinter Ben gestrichelt.</p>'+sketchCheck()+actions(jumpPage('pair'),btn('Nur ein Berührpunkt','explore(3)','star')))
-  if(id==='pair')return chunk('Tauscht die Schulbuchseiten',paper(1)+math(ben)+'<p>Zeigt auf eure Rechnungen. Wechselt nach der ersten Erklärung die Rollen.</p>','Fünf Minuten zu zweit','<ol><li>Welche Klammer wird bei welcher Zahl null?</li><li>Warum genügt eine Klammer?</li><li>Wo landet der Ball? Begründe mit Start und Richtung.</li></ol>'+detail('Satzanfänge','Bei … wird … null. Das Produkt … Ben wirft … Deshalb …')+finishPhase('Zur Sicherung →'))
- }
- if(s.p===3){
-  if(id==='start')return chunk('Gemeinsam an der Tafel',where('00','Blatt 1, Felder 01 bis 03')+'Vervollständige jetzt Beispiel und Skizze auf deiner Schulbuchseite.','Sechs Minuten für den Vergleich','<p>Zeige an der Skizze, warum nur eine Nullstelle zum Wurf passt. Korrigiere dein Blatt mit einer zweiten Farbe.</p>'+jumpPage('memo','Zum Merkkasten →'))
-  if(id==='memo')return chunk('Das merke ich mir',paper(4)+math('a(x − u)(x − v)'),'Wann ist ein Produkt null?','<p>Ergänze die Lücken. Lies deinen Satz einem Partner vor. Ihr habt zwei Minuten.</p>'+jumpPage('plan','Startauftrag wählen →'))
-  return plan()
- }
  if(s.p===4)return id==='start'?task('recall',()=>page('plan')):plan()
- if(s.p===6){
-  if(id==='solutions')return chunk('Fünf Minuten zum Prüfen',math(g)+where('3.4','Blatt 3 · Prüfe auch das Urteil in Teil d)'),'Vergleiche ab Minute 60','<p>Markiere eine Stelle, die du verbessern kannst. Begründe deine Änderung.</p>'+examQs.map(([name,,,a],j)=>detail('abcd'[j]+') '+name,a)).join('')+detail('Zusatzfrage · Vorfaktor für 8,1 m Abwurfhöhe','Bei x = 0 gilt −27a = 8,1. Damit ist a = −0,3.')+finishPhase('Zum Teamauftrag →'))
-  if(id==='wait')return chunk('Noch Zeit?',math(g),'Prüfen Sie Ihren Rechenweg','<p>Prüfen Sie jede Lösung im Ausgangsterm. Ergänzen Sie einen Beleg für Ihr Urteil.</p><p>Bestimmen Sie zusätzlich einen Vorfaktor für eine Abwurfhöhe von 8,1 m.</p>'+actions(jumpPage('solutions','Ab Minute 60 vergleichen')))
-  const n=id==='start'?0:+id[1];
-  return book(head('Klausurübung / 15 Minuten','Ein neuer Wurf',testIntro+math(g)),line('Teil '+('abcd'[n])+' von vier / 3 Punkte')+right(examQs[n][0],where('3.'+(n+1),'Blatt 3, Teil '+('abcd'[n])+')')+examQs[n][1]+'<p class="muted">Arbeite allein und ohne Hilfe. Markiere die Operatoren. Ab Minute 60 vergleichst du deine Lösung.</p>'+actions(n===3?jumpPage('wait','Rechenweg prüfen →'):jumpPage('e'+(n+1)))))
- }
- if(s.p===7){
-  if(id==='start')return chunk('Linas Wurf',assignment(),'Drei Minuten allein','<p>Verteilt die Karten A, B und C. Öffne nur deine Karte. Notiere einen Beleg.</p>'+detail('Andere Teamgröße','Zu zweit übernimmt A auch den Auftrag C. Zu viert liest D ebenfalls Karte B und prüft p(3) unabhängig. Allein öffnest du die Karten nacheinander.')+jumpPage('team','Zum Gutachten →'))
-  if(id==='team')return chunk('Euer Gutachten',assignment(),'Sechs Minuten im Team','<p>'+reportWork+'</p><p>Erklärt euch gegenseitig die Belege. Schon fertig? Prüft, ob die Messwerte zum Modell passen.</p>'+jumpPage('draw','Zur Seitenprüfung →'))
-  return chunk('Prüft eure Schulbuchseiten',paper(4)+'<p>Tauscht die Seiten reihum. Zeigt auf eine Rechnung, die den Merksatz belegt.</p>','Drei Minuten zur Prüfung','<p>Lost aus, wer das Urteil erklärt. Prüft anschließend jede Seite. Ist die Landung begründet? Ist die Regel genau genug? Verbessert je eine Stelle.</p><label for="size">Teamgröße </label><select id="size" onchange="drawResult.textContent=&quot;&quot;"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>'+btn('Auslosen','draw()')+'<div id="drawResult" aria-live="polite"></div>'+finishPhase('Zum Abschluss →'))
- }
- if(s.p===8){
-  if(id==='start')return chunk('Was sagt ihr dem Trainer?',assignment(),'Fünf Minuten im Plenum','<p>Vergleicht die Urteile. Was zeigt erst das Modell? Warum reicht ein Nullfaktor?</p>'+detail('Gutachten vergleichen',reportAnswer)+jumpPage('exit','Zum letzten Wurf →'))
-  if(id==='exit')return chunk('Der neue Wurf',transfer+math(finalTerm),'Sechs Minuten allein',where('2.5','Blatt 2, Aufgabe 5')+'<p>Nutze die Messlinie auf Blatt 2. Schreibe Rechnung, Landeposition und Weite ins Heft. Begründe deine Wahl. Unterstreiche deine Rechnung zur Weite.</p><p>Schon fertig? Verschiebe den Start auf Position 3. Was ändert sich?</p>'+jumpPage('checkexit','Meine Antwort prüfen'))
-  if(id==='checkexit')return task('exit',()=>page('reflect'))
-  return chunk('Zwei Minuten zu zweit',where('2.5','Blatt 2, Aufgabe 5'),'Was übst du als Nächstes?', '<p>„Geholfen hat mir, als du …“</p><p>„Am … übe ich …“</p><p>Notiere den Termin auf deinem Blatt.</p>'+finishPhase('Woche abschließen'))
- }
+ return finalHour(id)
 }
 function draw(){$('drawResult').innerHTML=note('Es erklärt '+('ABCD'[Math.floor(Math.random()*Number($('size').value))])+'.')}
 function coach(){
@@ -1424,7 +1690,7 @@ function coach(){
  const i=suggest(),j=s.focus??i;
  const list=s.queue.map(id=>{const q=questions[id]||s.fresh[id];return btn(q.name+' / '+(q.step||q.term||q.prompt)+' →',"resume('"+id+"')",'linkrow')}).join('');
  return book(head('11BC / Wiederholen','Mein Lerncoach',s.queue.length?'<p>Diese Aufgaben hast du zurückgestellt.</p>'+list:note('Du hast keine Aufgabe zurückgestellt.'))+
- '<h3>Mein Lernplan</h3>'+signCheck()+reasonSummary()+note(s.plan==null?'Wähle deinen Startauftrag in Feld 05.':'Startauftrag · '+plans[s.plan])+(s.path!=null?'<p>Zuletzt gewählt · '+topics[s.path]+'</p>':'')+btn('Zum Lernbuch zurück','navigate(1)')+topics.map((t,k)=>'<div class="competence"><b>'+t+'</b><span>'+evidence(k)+'</span></div>').join('')+
+ '<h3>Mein Lernplan</h3>'+signCheck()+reasonSummary()+note(s.plan==null?'Wähle deinen Startauftrag am Ende der ersten Stunde.':'Startauftrag · '+plans[s.plan])+(s.path!=null?'<p>Zuletzt gewählt · '+topics[s.path]+'</p>':'')+btn('Zur Aufgabe','navigate(1)')+topics.map((t,k)=>'<div class="competence"><b>'+t+'</b><span>'+evidence(k)+'</span></div>').join('')+
  '<p class="muted">Der letzte Versuch je Thema zählt. Die App erkennt Hilfen, die du hier öffnest. Deine Erklärungen prüfst du mit einem Partner.</p>',
  line('Vorschlag / '+topics[i])+note('Zuerst offene Ergebnisse, dann Lösungen mit Hilfe. Danach zählt deine Einschätzung.')+right('Meine nächsten 15 Minuten','<select aria-label="Thema" onchange="s.focus=+this.value;render()">'+topics.map((t,k)=>'<option value="'+k+'" '+(k===j?'selected':'')+'>'+t+'</option>').join('')+'</select><p>'+plans[j]+'</p>'+
  '<div class="row">'+['Rot','Gelb','Grün'].map((t,k)=>btn(t,'s.focus='+j+';s.mood['+j+']='+k+';render()',s.mood[j]===k?'on':'')).join('')+'</div><small>Rot bedeutet „Ich brauche Hilfe“. Bei Gelb übst du weiter. Bei Grün erklärst du ein Beispiel.</small>'+
