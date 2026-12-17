@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "9a6439a645c0";</script>
+  <script>var SEITEN_VERSION = "4ead219da4ea";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -303,6 +303,20 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
 
   <main class="rahmen">
     <section class="aktuell" id="aktuell" aria-labelledby="aktuell-titel" hidden></section>
+
+    <section class="lerncoach-box" id="sol" aria-labelledby="sol-titel">
+      <div>
+        <h2 id="sol-titel">SOL · Selbstorganisiert lernen</h2>
+        <p>Vorschau · Etappe 7 · Wie weit fliegt Bens Ball?</p>
+        <p>Gestalte deine Schulbuchseite zum Satz vom Nullprodukt.</p>
+      </div>
+      <div class="lerncoach-knoepfe">
+        <a class="haupt" href="projekt/sol/">Lernbuch öffnen</a>
+        <a href="projekt/sol/Lernblaetter.pdf">Lernblätter</a>
+        <a href="projekt/sol/Laufplan.pdf">Laufplan</a>
+        <a href="projekt/sol/Teamkarten.pdf">Teamkarten</a>
+      </div>
+    </section>
 
     <section class="lerncoach-box" id="training" aria-labelledby="training-titel" hidden>
       <div>
@@ -785,6 +799,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
 
     var sprung = [];
     if (aktuell) sprung.push('<a href="#aktuell">Diese Etappe</a>');
+    sprung.push('<a href="#sol">SOL</a>');
     if (d.training) sprung.push('<a href="#training">Prüfungstrainer</a>');
     if (d.funktionslabor) sprung.push('<a href="#funktionslabor">' + esc(d.funktionslabor.titel || "Funktionslabor") + '</a>');
     if (d.lerncoach) sprung.push('<a href="#lerncoach">Lerncoach</a>');
