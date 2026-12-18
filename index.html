@@ -65,7 +65,7 @@ var LKZ=(function(){
   return {norm:norm,hash:hash,naCode:naCode,naHash:naHash,naStimmt:naStimmt,stimmt:stimmt,angemeldet:angemeldet,merken:merken,abmelden:abmelden,gemerkt:gemerkt};
 })();
 </script>
-  <script>var SEITEN_VERSION = "801018d67749";</script>
+  <script>var SEITEN_VERSION = "3d9f901782f9";</script>
 
   <!-- Alles Weitere erzeugt _werkzeuge/index_bauen.py. Bitte nicht von Hand ändern. -->
   <style>
@@ -304,18 +304,6 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
   <main class="rahmen">
     <section class="aktuell" id="aktuell" aria-labelledby="aktuell-titel" hidden></section>
 
-    <section class="lerncoach-box" id="sol" aria-labelledby="sol-titel">
-      <div>
-        <h2 id="sol-titel">SOL · Selbstorganisiert lernen</h2>
-        <p>Etappe 7 · Ein Wurf für die Basketball-AG</p>
-        <p>3 Stunden · Digital oder mit einem beidseitigen Lernblatt</p>
-      </div>
-      <div class="lerncoach-knoepfe">
-        <a class="haupt" href="projekt/sol/">Lernabenteuer starten</a>
-        <a href="projekt/sol/Lernblatt.pdf">Lernblatt (PDF)</a>
-      </div>
-    </section>
-
     <section class="lerncoach-box" id="training" aria-labelledby="training-titel" hidden>
       <div>
         <h2 id="training-titel">Prüfungstrainer</h2>
@@ -461,7 +449,7 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "klasse": "11BC",
  "fach": "Mathematik",
  "schuljahr": "2026/27",
- "erzeugt": "2026-12-15",
+ "erzeugt": "2026-12-18",
  "wochen": [
   {
    "nr": 1,
@@ -637,7 +625,20 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
  "einzelsimulationen": [],
  "simulationen": [],
  "praktikum": [],
- "projekte": [],
+ "projekte": [
+  {
+   "titel": "SOL Etappe 7: Ein Wurf für die AG",
+   "html": "projekt/sol/index.html"
+  },
+  {
+   "titel": "SOL-Fahrplan",
+   "html": "projekt/sol-fahrplan/index.html"
+  },
+  {
+   "titel": "SOL-Kompass",
+   "html": "projekt/sol-kompass/index.html"
+  }
+ ],
  "modelle": [],
  "probe_hilfen": [
   {
@@ -797,7 +798,6 @@ body.beamer .beamer-aus { display: inline-flex; position: fixed; top: 16px; righ
 
     var sprung = [];
     if (aktuell) sprung.push('<a href="#aktuell">Diese Etappe</a>');
-    sprung.push('<a href="#sol">SOL</a>');
     if (d.training) sprung.push('<a href="#training">Prüfungstrainer</a>');
     if (d.funktionslabor) sprung.push('<a href="#funktionslabor">' + esc(d.funktionslabor.titel || "Funktionslabor") + '</a>');
     if (d.lerncoach) sprung.push('<a href="#lerncoach">Lerncoach</a>');
