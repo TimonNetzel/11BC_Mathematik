@@ -247,7 +247,7 @@ var LKZ=(function(){
 
 var CODE_HASH = "1141535e2aedaa71c97fb7c7dbcbba25deae87e3978a4fe51841eb5c4210a191";
 /* Termine und Abweichungen der Klasse aus <Klasse>/sol/seiten.json (leer: allgemeiner Fahrplan) */
-var KLASSE = {"termine": ["Dienstag, 7. Stunde", "Freitag, 1. Stunde", "Freitag, 2. Stunde"], "hinweis": "In der 11BC: Stunde 1 am Dienstag, Stunde 2 und 3 am Freitag als Doppelstunde. Gerechnet wird mit dem TI-Nspire CAS. Die App zeigt bei jeder Aufgabe, ob der Rechner erlaubt ist.", "lk_ein": ["", "", "Stunde 3 folgt in der Doppelstunde direkt auf die Gegenprobe. Ohne Pause mit dem Abruf starten. Erst 5 Min. ohne Hilfen, dann 4 Min. Vergleich mit dem Merkkasten."], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 am Freitag.", "", ""]};
+var KLASSE = {"termine": ["Dienstag, 7. Stunde", "Freitag, 1. Stunde", "Freitag, 2. Stunde"], "daten": ["2027-01-12 7", "2027-01-15 1", "2027-01-15 2"], "hinweis": "In der 11BC: Stunde 1 am Dienstag, Stunde 2 und 3 am Freitag als Doppelstunde. Gerechnet wird mit dem TI-Nspire CAS. Die App zeigt bei jeder Aufgabe, ob der Rechner erlaubt ist.", "lk_ein": ["", "", "Stunde 3 folgt in der Doppelstunde direkt auf die Gegenprobe. Ohne Pause mit dem Abruf starten. Erst 5 Min. ohne Hilfen, dann 4 Min. Vergleich mit dem Merkkasten."], "lk_aus": ["Jeder wählt seinen Schwerpunkt und begründet ihn mit einer Aufgabe von heute. Das ist die Brücke zu Stunde 2 am Freitag.", "", ""]};
 function termin(i) { return KLASSE.termine && KLASSE.termine[i] ? " / " + KLASSE.termine[i] : ""; }
 
 /* Phasen mit Namen, Minuten und dem Satz „was“ aus _werkzeuge/sol/phasen.json (dieselbe Quelle wie die SOL-App) */
